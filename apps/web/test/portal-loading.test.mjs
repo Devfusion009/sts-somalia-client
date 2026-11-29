@@ -60,6 +60,8 @@ test("agent booking controls and wallet stream before slow analytics and finance
     "@/modules/agencies/components/finance-priorities": { FinancePriorities: async () => { await finance.promise; return "Finance loaded"; } },
     "@/components/ui/page-header": { PageHeader: ({ title, meta }) => React.createElement("header", null, title, meta) },
     "@/components/portal/workspace-cover": { WorkspaceCover: ({ title }) => React.createElement("h2", null, title) },
+    "./portal-guide-content": { isNewAgent: () => false },
+    "@/components/ui/badge": { Badge: UI.Badge, statusBadgeVariant: () => "success" },
     "./service-palette": load("app/agent/(portal)/service-palette.ts", {}, () => UI),
     "next/link": { __esModule: true, default: ({ href, children }) => React.createElement("a", { href }, children) },
   }, (id) => id.endsWith(".css") ? { __esModule: true, default: {} } : UI);
@@ -78,7 +80,7 @@ test("agent booking controls and wallet stream before slow analytics and finance
   });
   try {
     await shell.promise;
-    assert.match(html, /Open booking desk/);
+    assert.match(html, /Book travel/);
     assert.match(html.replace(/<[^>]*>/g, ""), /USD 5505/);
     assert.match(html, /href="\/agent\/finance\/top-up"/);
     assert.doesNotMatch(html, /Finance loaded/);

@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { DateRangePicker } from "@/components/dashboard/date-range-picker";
 import { money } from "@/lib/money";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AgentMetricsSkeleton, RecentBookingsSkeleton, BookingOverviewSkeleton } from "./page-skeletons";
 import { PanelSkeleton } from "@/components/dashboard/skeletons";
 import { AgentPortalGuide } from "./portal-guide";
 import { isNewAgent } from "./portal-guide-content";
@@ -65,7 +66,7 @@ export default async function AgentDashboardPage({ searchParams }: {
       <LowBalanceBanner />
       <BroadcastBanner />
       <div className={styles.metrics}>
-        <Suspense fallback={<>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</>}>
+        <Suspense fallback={<AgentMetricsSkeleton />}>
           <Metrics metricsP={metricsP} rangeKey={range.key} />
         </Suspense>
         <WalletCard wallet={wallet} canTopUp={membership.roleInAgency === "owner" || membership.roleInAgency === "admin"} />
@@ -79,8 +80,8 @@ export default async function AgentDashboardPage({ searchParams }: {
       </section>
 
       <div className={styles.overviewGrid}>
-        <Suspense fallback={<PanelSkeleton rows={6} />}><LatestBookings ordersP={ordersP} /></Suspense>
-        <Suspense fallback={<Skeleton className="h-[360px] rounded-2xl" />}><BookingMix mixP={mixP} rangeLabel={range.label} /></Suspense>
+        <Suspense fallback={<RecentBookingsSkeleton />}><LatestBookings ordersP={ordersP} /></Suspense>
+        <Suspense fallback={<BookingOverviewSkeleton />}><BookingMix mixP={mixP} rangeLabel={range.label} /></Suspense>
       </div>
 
       <Suspense fallback={<Skeleton className="h-20 rounded-2xl" />}><BookingOperations pendingP={pendingP} /></Suspense>
