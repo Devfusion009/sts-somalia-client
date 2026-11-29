@@ -142,3 +142,13 @@ test('only memberships within the first seven days qualify for an automatic welc
   for (const joinedAt of ['2026-11-27T12:00:00Z', '2026-11-21T12:00:00Z']) assert.equal(exports_.isNewAgent(joinedAt, now), true);
   for (const joinedAt of ['2026-11-20T12:00:00Z', '2026-10-01T12:00:00Z', '2026-11-28T12:00:00Z', 'invalid']) assert.equal(exports_.isNewAgent(joinedAt, now), false);
 });
+
+test('welcome banner appears once and becomes a manual guide control', () => {
+ const first = mountGuide();
+ assert.equal(first.state[2], true);
+ first.click('Skip tour');
+ assert.equal(first.state[2], false);
+ first.click('Portal guide');
+ assert.equal(first.state[2], false);
+ assert.equal(mountGuide(null, false, true, true).state[2], false);
+});

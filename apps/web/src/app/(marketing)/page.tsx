@@ -124,6 +124,9 @@ export default function HomePage() {
       <HeroCarousel />
       <UspStrip />
       <OfferingsBand />
+      <Suspense fallback={<FeaturedPackagesSkeleton />}>
+        <FeaturedPackages />
+      </Suspense>
       <RecommendedPackages />
 
       <DestinationRail
@@ -149,9 +152,6 @@ export default function HomePage() {
 
       <OtherServices />
 
-      <Suspense fallback={<FeaturedPackagesSkeleton />}>
-        <FeaturedPackages />
-      </Suspense>
 
       <ReviewsRail />
       <WhyUsCards />
