@@ -149,9 +149,9 @@ export function SignOutOthersButton({ disabled }: { disabled?: boolean }) {
   }, null);
   return (
     <form action={formAction}>
-      <SubmitButton variant="outline" pendingText="Signing out…" disabled={disabled}>
+      <ConfirmButton title="Sign out of other devices?" confirmLabel="Sign out other devices" icon="x" variant="outline" disabled={disabled}>
         <LogOut data-icon="inline-start" aria-hidden="true" /> Sign out other devices
-      </SubmitButton>
+      </ConfirmButton>
     </form>
   );
 }

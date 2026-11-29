@@ -24,6 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SignOutForm } from "@/components/portal/sign-out-confirmation";
 import { signOutAction } from "@/lib/auth/actions";
 import { portalHref } from "@/lib/subdomain";
 import type { PartnerContext } from "@/modules/identity/queries";
@@ -253,14 +254,14 @@ export function SiteHeaderClient({ profile, contexts }: { profile: Profile | nul
               </div>
 
               <div className="border-t border-border/60 bg-muted/40 p-1.5">
-                <form action={signOutAction}>
+                <SignOutForm action={signOutAction} everywhere={false}>
                   <DropdownMenuItem variant="destructive" render={<button type="submit" className="w-full" />} className="gap-3 rounded-xl px-2.5 py-2 font-semibold">
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-destructive/10">
                       <LogoutIcon sx={{ fontSize: 18 }} />
                     </span>
                     Sign out
                   </DropdownMenuItem>
-                </form>
+                </SignOutForm>
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -366,11 +367,11 @@ export function SiteHeaderClient({ profile, contexts }: { profile: Profile | nul
                       ))}
                     </>
                   ) : null}
-                  <form action={signOutAction}>
+                  <SignOutForm action={signOutAction} everywhere={false}>
                     <button type="submit" className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-sm font-medium text-destructive hover:bg-accent">
                       Sign out
                     </button>
-                  </form>
+                  </SignOutForm>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
