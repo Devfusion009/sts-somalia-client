@@ -1,5 +1,6 @@
 import { StaggerGroup, StaggerItem } from "@/components/ui/aceternity/motion-primitives";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { JourneyIllustration } from "@/components/marketing/journey-illustration";
 
 import { BeachAccessIcon, Diversity3Icon, HandshakeIcon, SettingsSuggestIcon, ThumbUpAltIcon } from "@/components/ui/mui-icons";
 import type { SvgIconComponent } from "@/components/ui/mui-icons";
@@ -47,6 +48,9 @@ export function WhyUsCards() {
               </div>
             </StaggerItem>
           ))}
+          <StaggerItem className="flex items-center justify-center self-center">
+            <JourneyIllustration className="w-full max-w-[21rem]" />
+          </StaggerItem>
         </StaggerGroup>
       </div>
     </section>
