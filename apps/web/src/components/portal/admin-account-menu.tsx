@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { SignOutForm } from "@/components/portal/sign-out-confirmation";
 import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
 
@@ -101,16 +102,16 @@ export function AdminAccountMenu({
             <LifeBuoy /> Help &amp; support
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <form action={signOutAction}>
+          <SignOutForm action={signOutAction} everywhere={false}>
             <DropdownMenuItem render={<button type="submit" className="w-full" />}>
               <LogOut /> Sign out
             </DropdownMenuItem>
-          </form>
-          <form action={signOutEverywhereAction}>
+          </SignOutForm>
+          <SignOutForm action={signOutEverywhereAction} everywhere={true}>
             <DropdownMenuItem variant="destructive" render={<button type="submit" className="w-full" />}>
               <MonitorOff /> Sign out of all devices
             </DropdownMenuItem>
-          </form>
+          </SignOutForm>
         </DropdownMenuContent>
       </DropdownMenu>
 

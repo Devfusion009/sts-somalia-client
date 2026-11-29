@@ -16,7 +16,7 @@ for (const key of ['name','description','contactPersonName','contactPersonPhone'
 for (const patch of [{totalSeats:0},{totalSeats:1.5},{durationDays:1},{basePrice:0},{contactPersonPhone:'123'},{nightsMakkah:7,nightsMadinah:4},{includes:[]}]) {
  test(`invalid public configuration ${JSON.stringify(patch)}`,()=>assert.equal(packageUpsertSchema.safeParse({...valid,...patch}).success,false));
 }
-test('private package keeps its existing setup contract',()=>assert.equal(packageUpsertSchema.safeParse({packageType:'private',name:'Private trip',durationDays:12,basePrice:0,currency:'USD',includes:[],status:'draft'}).success,true));
+test('private package accepts a positive base price',()=>assert.equal(packageUpsertSchema.safeParse({packageType:'private',name:'Private trip',durationDays:12,basePrice:1500,currency:'USD',includes:[],status:'draft'}).success,true));
 test('public agent contacts require a name and valid telephone number',()=>{
  assert.equal(packageUpsertSchema.safeParse({...valid,agentContacts:[{name:'Local Agent',phone:'+252 611 222 333'}]}).success,true);
  for(const contact of [{name:'',phone:'+252 611 222 333'},{name:'Agent',phone:'invalid'},{name:'Agent',phone:'611 222 333'},{name:'Agent',phone:'+12 34'},{name:'Agent',phone:'+1234567890123456'}])assert.equal(packageUpsertSchema.safeParse({...valid,agentContacts:[contact]}).success,false);
@@ -29,3 +29,24 @@ test('responsible person requires an international phone with 8 to 15 digits',()
 });
 
 test('public packages can omit city night counts',()=>{const input={...valid};delete input.nightsMakkah;delete input.nightsMadinah;assert.equal(packageUpsertSchema.safeParse(input).success,true);});
+
+for (const packageType of ['group', 'private']) {
+ for (const basePrice of [undefined, null, '', 0, -1, NaN, Infinity]) {
+  test(`new ${packageType} package rejects base price ${String(basePrice)}`, () => {
+   const result = packageUpsertSchema.safeParse({...valid, packageType, basePrice});
+   assert.equal(result.success, false);
+   assert.ok(result.error.issues.some(issue => issue.path[0] === 'basePrice'));
+  });
+ }
+}
+
+for (const poolVisibility of ['public', 'private']) {
+ test(`${poolVisibility} group pool supports request-before-payment`, () => {
+  const input = {...valid, poolVisibility, requestFirst: true,
+   formationClosesAt: '2027-02-01T12:00:00Z', paymentCutoffAt: '2027-02-05T12:00:00Z',
+   paymentWindowHours: 48, requestTerms: 'Places depend on group formation.'};
+  assert.equal(packageUpsertSchema.safeParse(input).success, true);
+  assert.equal(packageUpsertSchema.safeParse({...input, requestTerms: ''}).success, false);
+  assert.equal(packageUpsertSchema.safeParse({...input, paymentCutoffAt: '2027-02-02T12:00:00Z'}).success, false);
+ });
+}

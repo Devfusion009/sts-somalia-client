@@ -1,3 +1,4 @@
+import { SignOutConfirmationProvider } from "@/components/portal/sign-out-confirmation";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Tajawal, Amiri, ADLaM_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -132,7 +133,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TrpcProvider>
-            <TooltipProvider>{children}</TooltipProvider>
+            <SignOutConfirmationProvider><TooltipProvider>{children}</TooltipProvider></SignOutConfirmationProvider>
             <Toaster />
           </TrpcProvider>
         </ThemeProvider>

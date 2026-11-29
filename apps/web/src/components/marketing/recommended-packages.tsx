@@ -26,14 +26,6 @@ const PACKAGES = [
     href: "/hotels?city=Istanbul",
   },
   {
-    title: "Umrah — Standard",
-    offer: "Mega Offer",
-    image: "/marketing/madinah.webp",
-    price: "$1,850",
-    meta: "14 days · full package",
-    href: "/umrah",
-  },
-  {
     title: "Nairobi Business Trip",
     image: "/marketing/kenya.webp",
     price: "$410",
