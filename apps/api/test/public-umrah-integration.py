@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory(prefix='sts-public-umrah-') as folder:
             run(args+['-f',ROOT/'supabase/migrations/20261119000001_admin_confirm_umrah_pool.sql'])
             run(args+['-f',ROOT/'supabase/migrations/20261120000008_admin_umrah_departure_date.sql'])
             run(args+['-f',ROOT/'apps/api/test/public-umrah-no-nights.sql'])
+            run(args+['-f',ROOT/'supabase/migrations/20261129000001_private_request_umrah_pools.sql'])
             checks=ROOT/'apps/api/test/pool-request-checks.sql'
             if checks.exists(): run(args+['-f',checks])
             query="""begin; set local role authenticated; select set_config('test.admin','no',true); select set_config('test.agent','no',true); select set_config('test.uid','00000000-0000-0000-0000-000000000002',true); select submit_umrah_pool_requests((select id from test_ids where name='request-departure'),gen_random_uuid(),'[{"pilgrims":[{"full_name":"Final QA Pilgrim","gender":"male"}]}]',true); commit;"""
@@ -70,6 +71,8 @@ with tempfile.TemporaryDirectory(prefix='sts-public-umrah-') as folder:
             payment=ROOT/'apps/api/test/pool-request-payment.sql'
             if payment.exists(): run(args+['-f',payment])
             run(args+['-f',ROOT/'apps/api/test/pool-request-closure.sql'])
+            run(args+['-f',ROOT/'apps/api/test/private-request-pool.sql'])
+            print('PASS: private request pools reject customers and unassigned agents; assigned agents reserve places.')
             print('PASS: atomic package creation and exact formation closure without duplicate release/notice.')
             print('PASS: request-first schema, ownership, atomic batch, idempotency, withdrawal and concurrent capacity gates.')
         print('PASS: package validation, publication, customer and agent inventory, payment gate, expiry, bank review, confirmation, pool totals, concurrent last-seat race.')

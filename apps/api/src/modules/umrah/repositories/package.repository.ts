@@ -69,7 +69,8 @@ export class PackageRepository {
 
   async findAssignedCards() {
     const { data, error } = await this.rls.get().from("umrah_packages").select(CARD_SELECT)
-      .eq("status", "published").eq("pool_visibility", "private").eq("package_type", "group");
+      .eq("status", "published").eq("pool_visibility", "private").eq("package_type", "group")
+      .eq("public_setup_complete", true);
     throwIfDbError(error, "Agency pools could not be loaded.");
     return data ?? [];
   }

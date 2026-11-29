@@ -35,7 +35,14 @@ export default async function AgentUmrahDeskPage() {
   const customer = await getBookingCustomer(supabase, membership.agency.id);
   if (!customer) redirect("/agent/book?service=umrah");
 
-  const packages = (await Promise.all([getAllPackages(), (await getServerTrpc()).umrah.assignedPackages.query()])).flat();
+  const [publicPackages, assignedPackages] = await Promise.all([
+    getAllPackages(),
+    (await getServerTrpc()).umrah.assignedPackages.query(),
+  ]);
+  const packages = [
+    ...publicPackages.map(pkg => ({ ...pkg, visibility: "Public" })),
+    ...assignedPackages.map(pkg => ({ ...pkg, visibility: "Assigned to your agency" })),
+  ];
 
   return (
     <div className="space-y-6">
@@ -83,6 +90,7 @@ export default async function AgentUmrahDeskPage() {
                     <TableCell>
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{pkg.name}</span>
+                        <Badge variant="neutral">{pkg.visibility}</Badge>
                         {pkg.tier ? (
                           <Badge variant="neutral" className="capitalize">
                             {pkg.tier}
