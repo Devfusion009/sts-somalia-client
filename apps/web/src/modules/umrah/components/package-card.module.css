@@ -1,0 +1,86 @@
+.card {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 6px 24px -16px rgb(16 60 55 / .15);
+  text-decoration: none;
+  transition: border-color 200ms, box-shadow 200ms, transform 200ms;
+}
+.card:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 20px 48px -24px rgb(16 60 55 / .28); transform: translateY(-3px); }
+.card:focus-visible { outline: 3px solid var(--ring); outline-offset: 5px; }
+.media { position: relative; isolation: isolate; min-width: 0; overflow: hidden; aspect-ratio: 16 / 10; background: var(--secondary); }
+.cover { width: 100%; height: 100%; object-fit: cover; transition: transform 650ms cubic-bezier(.2,.7,.3,1); }
+.card:hover .cover { transform: scale(1.035); }
+.imageShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(5 28 25 / .12), transparent 40%, rgb(5 28 25 / .78)); pointer-events: none; }
+.badges { position: absolute; top: 1.25rem; left: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; max-width: calc(100% - 11rem); }
+.tierBadge, .featuredBadge, .seatsBadge { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2rem; padding: .375rem .75rem; border-radius: 2rem; font-size: .75rem; font-weight: 600; line-height: 1.3; }
+.tierBadge { background: #fff; color: #164c42; }
+.featuredBadge { background: #f4dca3; color: #443116; }
+.seatsBadge { position: absolute; top: 1.25rem; right: 1.25rem; border: 1px solid rgb(255 255 255 / .35); background: #164c42; color: #fff; }
+.seatsBadge svg { width: .875rem; height: .875rem; flex-shrink: 0; }
+.route { position: absolute; right: 1.5rem; bottom: 1.5rem; left: 1.5rem; display: flex; align-items: center; gap: 1rem; color: #fff; font-family: var(--font-heading); font-size: 1.375rem; font-weight: 600; letter-spacing: .06em; }
+.routeLine { display: flex; align-items: center; gap: .75rem; flex: 1; color: #e0d4b3; }
+.routeLine::before, .routeLine::after { content: ""; flex: 1; border-top: 1px dashed rgb(255 255 255 / .5); }
+.routeLine svg { width: 1.125rem; height: 1.125rem; }
+.content { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1.25rem; padding: 1.5rem; }
+.tripMeta { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; color: var(--muted-foreground); font-size: .8125rem; }
+.tripMeta > span { display: inline-flex; align-items: center; gap: .5rem; }
+.tripMeta svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--primary); }
+.title { overflow-wrap: anywhere; font-family: var(--font-heading); font-size: 1.375rem; line-height: 1.25; font-weight: 600; letter-spacing: -.035em; }
+.hotels { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: color-mix(in srgb, var(--secondary) 45%, var(--card)); }
+.hotel { display: flex; min-width: 0; align-items: flex-start; gap: .75rem; }
+.hotel + .hotel { padding-top: 1rem; border-top: 1px solid var(--border); }
+.hotelIcon { display: grid; width: 2.25rem; height: 2.25rem; flex-shrink: 0; place-items: center; border: 1px solid var(--border); border-radius: .625rem; background: var(--card); color: var(--primary); }
+.hotelIcon svg { width: 1rem; height: 1rem; }
+.hotelDetails { min-width: 0; }
+.hotelCity { margin-bottom: .25rem; color: var(--muted-foreground); font-size: .75rem; }
+.hotelName { overflow-wrap: anywhere; font-size: .875rem; font-weight: 500; line-height: 1.4; }
+.hotelMeta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; margin-top: .375rem; color: var(--muted-foreground); font-size: .75rem; }
+.hotelMeta > span { display: inline-flex; align-items: center; gap: .25rem; }
+.hotelMeta svg { width: .75rem; height: .75rem; flex-shrink: 0; }
+.stars { color: var(--foreground); font-weight: 600; }
+.includes { display: flex; flex-wrap: wrap; gap: .625rem 1rem; margin: 0; padding: 0; list-style: none; }
+.includes li { display: flex; align-items: center; gap: .375rem; font-size: .8125rem; color: var(--secondary-foreground); }
+.includes svg { width: .875rem; height: .875rem; flex-shrink: 0; color: var(--primary); }
+.includes .more { color: var(--muted-foreground); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.price { min-width: 0; }
+.priceLabel { display: block; color: var(--muted-foreground); font-size: .75rem; line-height: 1.5; }
+.amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: .375rem; color: var(--primary); font-family: var(--font-heading); font-size: 2rem; line-height: 1.25; font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.currency { font-size: .875rem; font-weight: 500; letter-spacing: 0; }
+.discount { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .375rem; font-size: .75rem; }
+.discount s { color: var(--muted-foreground); }
+.discount > span { color: var(--primary); font-weight: 600; }
+.cta { display: inline-flex; min-height: 3rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 1rem; padding: .875rem 1.125rem; border-radius: .75rem; background: var(--primary); color: var(--primary-foreground); font-size: .875rem; font-weight: 600; transition: background 200ms; }
+.cta svg { width: 1.125rem; height: 1.125rem; }
+.card:hover .cta { background: color-mix(in srgb, var(--primary) 85%, var(--foreground)); }
+@media (min-width: 768px) {
+  .spotlight { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 1.75rem; }
+  .spotlight .media { aspect-ratio: auto; min-height: 34rem; }
+  .spotlight .cover { position: absolute; inset: 0; }
+  .spotlight .content { padding: clamp(1.75rem, 3vw, 3rem); gap: 1.5rem; }
+  .spotlight .title { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+  .spotlight .route { bottom: 2.5rem; right: 2.5rem; left: 2.5rem; font-size: 2rem; }
+  .spotlight .routeLine { gap: 1.25rem; }
+  .spotlight .routeLine svg { width: 1.5rem; height: 1.5rem; }
+  .spotlight .hotels { padding: 1.25rem; }
+  .spotlight .hotelName { font-size: 1rem; }
+  .spotlight .amount { font-size: 2.5rem; }
+}
+@media (max-width: 479px) {
+  .content { padding: 1.25rem; }
+  .badges { top: 1rem; left: 1rem; }
+  .seatsBadge { top: 1rem; right: 1rem; }
+  .footer { align-items: flex-end; }
+  .cta { padding-inline: .875rem; gap: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .cover, .cta { transition: none; }
+  .card:hover, .card:hover .cover { transform: none; }
+}
