@@ -357,7 +357,7 @@ export function PortalShell({
   // The sidebar's own brand mark: like Stripe's or Shopify's dashboard logo,
   // it returns to this portal's own home, never out to the public site — an
   // operator console is a separate product from the B2C site, not a section
-  // of it. "Back to website" below is the one deliberate, labeled exit.
+  // of it. Customer-facing portals offer a separate website link below.
   const dashboardHref = navGroups[0]?.items[0]?.href ?? "/";
   // Once portal subdomains are configured, "/" from inside admin.* or
   // agent.* would just re-resolve to this same portal (the proxy rewrites
@@ -454,12 +454,8 @@ export function PortalShell({
           ) : (
             <NavGroups customerNavigation={portalName === "My Account"} navGroups={navGroups} activeHref={activeHref} query={navQuery} onNavigate={searchableNavigation ? () => setNavQuery("") : undefined} />
           )}
-          {/* An exit hatch, not a destination — separated from real nav items
-              and deliberately muted so it doesn't compete with them. A hotel
-              manager's portal isn't a reskinned view of the public site the
-              way the other portals are, and the admin console is an internal
-              tool, so neither offers a "back to website". */}
-          {accent !== "manager" && accent !== "admin" ? (
+          {/* Business workspaces keep navigation within their own portal. */}
+          {accent !== "manager" && accent !== "admin" && accent !== "agent" ? (
             <SidebarGroup className="mt-auto">
               <SidebarGroupContent>
                 <SidebarMenu>

@@ -27,12 +27,14 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge, statusBadgeVariant } from "@/components/ui/badge";
+import { SignOutForm } from "@/components/portal/sign-out-confirmation";
 import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_TEL } from "@/lib/marketing-nav";
 import { whatsappLink } from "@/lib/whatsapp";
 import { rootOrigin, portalHref } from "@/lib/subdomain";
 import type { PartnerContext } from "@/modules/identity/queries";
 import { cn } from "@/lib/utils";
+import styles from "./portal-account-menu.module.css";
 
 export type PortalMenuInfo = {
   supportEmail: string;
@@ -126,22 +128,18 @@ export function PortalAccountMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger render={trigger}>{children}</DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top" sideOffset={8} className="w-72 overflow-hidden rounded-2xl p-0 shadow-2xl ring-1 ring-foreground/10">
-          <div className="flex items-center gap-3 border-b border-border bg-secondary/50 px-4 py-3.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-              {initials}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{name || "Account"}</p>
-              <p className="truncate text-xs text-muted-foreground">{email}</p>
-              <Badge variant="outline" className="mt-1">
-                {roleLabel}
-                {accountCode ? ` · ${accountCode}` : ""}
-              </Badge>
+        <DropdownMenuContent align="end" side="top" sideOffset={8} className={styles.menu}>
+          <div className={styles.identity}>
+            <span className={styles.avatar} aria-hidden="true">{initials}</span>
+            <div className={styles.identityText}>
+              <span className={styles.name}>{name || "Account"}</span>
+              <span className={styles.email} title={email ?? undefined}>{email}</span>
+              <span className={styles.role}>{roleLabel}</span>
             </div>
+            {accountCode ? <div className={styles.accountCode}><span>Account ID</span><span>{accountCode}</span></div> : null}
           </div>
 
-          <div className="p-1.5">
+          <div className={styles.links}>
             <Suspense fallback={null}>
               <AccountSwitchItems contexts={contexts} showPersonalAccount={showPersonalAccount} isPlatformAdmin={isPlatformAdmin} />
             </Suspense>
@@ -156,17 +154,17 @@ export function PortalAccountMenu({
             </DropdownMenuItem>
           </div>
 
-          <div className="border-t border-border p-1.5">
-            <form action={signOutAction}>
+          <div className={styles.sessions}>
+            <SignOutForm action={signOutAction} everywhere={false}>
               <DropdownMenuItem render={<button type="submit" className="w-full" />} className="gap-2.5 rounded-lg py-2">
                 <LogOut /> Sign out
               </DropdownMenuItem>
-            </form>
-            <form action={signOutEverywhereAction}>
+            </SignOutForm>
+            <SignOutForm action={signOutEverywhereAction} everywhere={true}>
               <DropdownMenuItem variant="destructive" render={<button type="submit" className="w-full" />} className="gap-2.5 rounded-lg py-2">
                 <MonitorOff /> Sign out of all devices
               </DropdownMenuItem>
-            </form>
+            </SignOutForm>
           </div>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -281,7 +279,7 @@ function AccountSwitchItems({ contexts, showPersonalAccount, isPlatformAdmin }: 
   return showPersonalAccount || isPlatformAdmin || resolved.length > 0 ? (
     <>
       <DropdownMenuGroup>
-        <DropdownMenuLabel className="px-2">Switch account</DropdownMenuLabel>
+        <DropdownMenuLabel className={styles.groupLabel}>Workspaces</DropdownMenuLabel>
       </DropdownMenuGroup>
       {showPersonalAccount ? (
         <DropdownMenuItem render={<Link href={rootOrigin() ? `${rootOrigin()}/account` : "/account"} />} className="gap-2.5 rounded-lg py-2">
@@ -297,8 +295,9 @@ function AccountSwitchItems({ contexts, showPersonalAccount, isPlatformAdmin }: 
         <DropdownMenuItem key={c.type} render={<Link href={c.href} />} className="gap-2.5 rounded-lg py-2">
           <LayoutDashboard />
           <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-            <span className="truncate">
-              {c.name} <span className="text-muted-foreground">· {c.label}</span>
+            <span className={styles.workspaceText}>
+              <span className={styles.workspaceName} title={c.name}>{c.name}</span>
+              <span className={styles.workspaceRole}>{c.label}</span>
             </span>
             {c.status && c.status !== "live" ? (
               <Badge variant={statusBadgeVariant(c.status)} className="shrink-0 capitalize">

@@ -166,8 +166,11 @@ export const packageUpsertSchema = z.object({
   totalSeats: z.number().int("Enter a whole number of seats.").min(1, "Total seats must be at least 1.").max(10000, "Total seats cannot exceed 10,000.").optional(),
   departureDate: isoDay.optional(),
 }).superRefine((value, ctx) => {
-  if (value.requestFirst && (value.id || value.packageType === "private" || value.poolVisibility === "private" || !value.formationClosesAt || !value.paymentCutoffAt || !value.requestTerms || !value.paymentWindowHours || Date.parse(value.formationClosesAt) + value.paymentWindowHours * 3_600_000 > Date.parse(value.paymentCutoffAt))) {
-    ctx.addIssue({code:"custom",path:["formationClosesAt"],message:"Complete public pool deadlines and terms."});
+  if (value.requestFirst && (value.id || value.packageType === "private" || !value.formationClosesAt || !value.paymentCutoffAt || !value.requestTerms || !value.paymentWindowHours || Date.parse(value.formationClosesAt) + value.paymentWindowHours * 3_600_000 > Date.parse(value.paymentCutoffAt))) {
+    ctx.addIssue({code:"custom",path:["formationClosesAt"],message:"Complete pool deadlines and terms."});
+  }
+  if (!value.id && value.basePrice <= 0) {
+    ctx.addIssue({ code: "custom", path: ["basePrice"], message: "Enter a base price greater than zero." });
   }
   if (value.packageType === "private") return;
   if (!value.organizerName?.trim()) ctx.addIssue({ code: "custom", path: ["organizerName"], message: "Enter the organizer name." });

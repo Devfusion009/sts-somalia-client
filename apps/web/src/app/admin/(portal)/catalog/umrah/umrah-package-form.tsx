@@ -123,12 +123,12 @@ export function UmrahPackageForm({ pkg, airports = [], requestFirstEnabled = fal
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field>
-                <FieldLabel htmlFor="basePrice">Base price</FieldLabel>
+                <FieldLabel htmlFor="basePrice">Base price <span className="text-destructive" aria-hidden="true">*</span></FieldLabel>
                 <Input
                   id="basePrice"
                   name="basePrice"
                   type="number"
-                  min={isPublic ? 0.01 : 0}
+                  min={!pkg || isPublic ? 0.01 : 0}
                   step="0.01"
                   defaultValue={pkg?.base_price}
                   className="tabular-nums"

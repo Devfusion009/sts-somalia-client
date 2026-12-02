@@ -120,7 +120,7 @@ export function PackageDetailsForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <Field>
           <FieldLabel htmlFor="tier">Tier badge</FieldLabel>
-          <select id="tier" name="tier" defaultValue={tier ?? ""} className={NATIVE_SELECT_CLASS}>
+          <select key={tier ?? ""} id="tier" name="tier" defaultValue={tier ?? ""} className={NATIVE_SELECT_CLASS}>
             <option value="">No tier badge</option>
             {TIERS.map((t) => (
               <option key={t} value={t}>
@@ -176,7 +176,7 @@ export function PackageDetailsForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="mealPlan">Meals</FieldLabel>
-          <select id="mealPlan" name="mealPlan" defaultValue={mealPlan} className={NATIVE_SELECT_CLASS}>
+          <select key={mealPlan} id="mealPlan" name="mealPlan" defaultValue={mealPlan} className={NATIVE_SELECT_CLASS}>
             <option value="none">No meals included</option>
             <option value="breakfast">Breakfast only</option>
             <option value="half_board">Half board (breakfast + dinner)</option>

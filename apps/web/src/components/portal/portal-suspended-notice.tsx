@@ -1,4 +1,5 @@
 import { Ban, LogOut, Mail, Phone } from "lucide-react";
+import { SignOutForm } from "@/components/portal/sign-out-confirmation";
 import { signOutAction } from "@/lib/auth/actions";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_TEL } from "@/lib/marketing-nav";
 import styles from "./portal-suspended-notice.module.css";
@@ -22,7 +23,7 @@ export function PortalSuspendedNotice({ portalLabel, agencyName, agentCode }: {
             <a href={SUPPORT_PHONE_TEL}><Phone size={16} aria-hidden="true" /><span>{SUPPORT_PHONE_DISPLAY}</span></a>
           </div>
         </div>
-        <footer className={styles.footer}><span>Access restricted by STS Somalia</span><form action={signOutAction}><button type="submit"><LogOut size={15} aria-hidden="true" />Sign out</button></form></footer>
+        <footer className={styles.footer}><span>Access restricted by STS Somalia</span><SignOutForm action={signOutAction} everywhere={false}><button type="submit"><LogOut size={15} aria-hidden="true" />Sign out</button></SignOutForm></footer>
       </section>
     </main>
   );

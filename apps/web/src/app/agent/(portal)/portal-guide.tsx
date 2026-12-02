@@ -14,6 +14,7 @@ export function AgentPortalGuide({ userId, agencyId, role, autoShow = false }: {
   const storageKey = `sts:agent-guide:v1:${agencyId}:${userId}`;
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  const [welcome, setWelcome] = useState(false);
   const step = steps[index];
   const last = index === steps.length - 1;
 
@@ -30,6 +31,7 @@ export function AgentPortalGuide({ userId, agencyId, role, autoShow = false }: {
         // Without persistent storage, keep automatic prompts off. Manual replay still works.
         return;
       }
+      setWelcome(true);
       setOpen(true);
     }, 700);
     return () => window.clearTimeout(timer);
@@ -46,13 +48,16 @@ export function AgentPortalGuide({ userId, agencyId, role, autoShow = false }: {
   function close(status: "dismissed" | "complete") {
     save(status);
     setOpen(false);
+    setWelcome(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(last ? "complete" : "dismissed"); else setOpen(true); }}>
-      <section className={styles.launcher} aria-label="Agent portal guide">
+      <section className={welcome ? styles.launcher : "flex justify-end"} aria-label="Agent portal guide">
+        {welcome && <>
         <span className={styles.launcherIcon}><Compass aria-hidden="true" /></span>
         <div><strong>Your portal, step by step</strong><span>Workspace · Wallet · Customers · Bookings</span></div>
+        </>}
         <DialogTrigger className={styles.launchButton} onClick={() => { changeStep(0); setOpen(true); }}><BookOpen size={16} aria-hidden="true" />Portal guide<ArrowRight size={16} aria-hidden="true" /></DialogTrigger>
       </section>
       <DialogContent className={styles.dialog} showCloseButton={false}>
