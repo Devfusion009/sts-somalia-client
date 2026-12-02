@@ -131,7 +131,7 @@ export default async function AgentBookingDetailPage({ params }: { params: Promi
   const umrahContact = contactLine(umrahTravel?.contact ?? null);
 
   const statusLabel = awaitingPrice ? "Awaiting price" : order.status.replace(/_/g, " ");
-  const invoiceReady = order.status === "paid" || order.status === "completed";
+  const invoiceReady = !awaitingPrice && !["cancelled", "refunded"].includes(order.status);
   const balanceDueBy =
     order.balance_due_at && balance > 0 && PAYABLE.includes(order.status)
       ? format(new Date(`${order.balance_due_at}T00:00:00`), "d MMM yyyy")
@@ -214,9 +214,10 @@ export default async function AgentBookingDetailPage({ params }: { params: Promi
             {invoiceReady ? (
               <Button
                 variant="outline"
-                render={<a href={`/api/invoices/${order.id}`} target="_blank" rel="noopener noreferrer" />}
+                nativeButton={false}
+                render={<a href={`/api/invoices/${order.id}?download=1`} download />}
               >
-                <Download data-icon="inline-start" aria-hidden="true" /> Invoice
+                <Download data-icon="inline-start" aria-hidden="true" /> Download invoice
               </Button>
             ) : null}
             {["paid", "partially_paid", "processing", "completed"].includes(order.status) ? (

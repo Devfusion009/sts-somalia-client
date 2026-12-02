@@ -2,14 +2,13 @@ import { AgentMoney } from "@/components/portal/agent-money";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
-import { CalendarDays, Mail, Phone, Receipt } from "lucide-react";
+import { CalendarDays, Mail, Phone, Receipt, Wallet, History } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { requireUser } from "@/lib/auth/session";
 import { getMyAgency, getAgencyCustomerDetail } from "@/modules/agencies/queries";
 import { Badge, statusBadgeVariant } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Empty, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { StatRail, StatRailItem } from "@/components/dashboard/stat-rail";
 import { money } from "@/lib/money";
 import {
   Table,
@@ -69,7 +68,7 @@ export default async function AgentCustomerDetailPage({
             <div className="min-w-0 space-y-2">
               <span className={styles.profileEyebrow}>Customer profile</span>
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h1 className="min-w-0 font-heading text-2xl font-semibold tracking-tight break-words">
+                <h1 className={styles.profileName}>
                   {customer.full_name}
                 </h1>
                 {customer.profile_id ? <Badge variant="info">STS account</Badge> : null}
@@ -90,14 +89,11 @@ export default async function AgentCustomerDetailPage({
         </header>
       </div>
 
-      <StatRail className={styles.profileStats}>
-        <StatRailItem label="Bookings" value={orders.length} />
-        <StatRailItem tone="primary" label="Total spent" value={spent > 0 ? <AgentMoney value={money(spent, currency)} /> : "—"} />
-        <StatRailItem
-          label="Last booking"
-          value={lastBookingAt ? format(new Date(lastBookingAt), "d MMM yyyy") : "—"}
-        />
-      </StatRail>
+      <dl className={styles.profileStats}>
+        <div><dt><span className={styles.statIcon}><Receipt aria-hidden="true" /></span>Bookings</dt><dd>{orders.length}</dd></div>
+        <div><dt><span className={styles.statIcon}><Wallet aria-hidden="true" /></span>Total spent</dt><dd className="text-primary">{spent > 0 ? <AgentMoney value={money(spent, currency)} /> : "—"}</dd></div>
+        <div><dt><span className={styles.statIcon}><History aria-hidden="true" /></span>Last booking</dt><dd>{lastBookingAt ? format(new Date(lastBookingAt), "d MMM yyyy") : "—"}</dd></div>
+      </dl>
 
       <nav className={styles.profileNavigation} aria-label="Customer profile sections">
         <a href="#personal-details">Personal details</a>

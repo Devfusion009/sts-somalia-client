@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Landmark, CalendarDays, Users, Clock3, ArrowRight, Plane, Building2 } from "lucide-react";
+import { Landmark, CalendarDays, Users, Clock3, ArrowUpRight, Plane, Building2, Check, MapPin } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { MediaPlaceholder } from "@/components/media-placeholder";
 import { INCLUDE_LABELS } from "@/modules/umrah/includes";
+import { cn } from "@/lib/utils";
+import styles from "./package-card.module.css";
 
 export { INCLUDE_LABELS };
 
@@ -104,36 +104,25 @@ function hotelFor(hotels: PackageCardHotel[], city: string) {
 
 function HotelLine({ label, hotel }: { label: string; hotel: PackageCardHotel }) {
   return (
-    <div className="min-w-0 flex-1">
-      <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-        <Building2 className="size-3" aria-hidden /> {label}
-      </p>
-      {/* Wraps to two lines rather than truncating. In a four-up grid the
-          column is ~110px wide, and "The Oberoi Madinah" truncated to
-          "The Oberoi M…" tells a pilgrim nothing — the hotel name is one of the
-          few things that actually distinguishes one package from another. */}
-      <p className="line-clamp-2 text-sm leading-snug font-medium">{hotel.name}</p>
-      {/* "5★ · 450m" rather than "★★★★★ · 450m from Haram": the column is about
-          110px wide in a four-up grid, and the longer form simply truncated to
-          "450m from …". A distance quoted against a Makkah or Madinah hotel is
-          unambiguous, and the full phrasing stays in the tooltip. */}
-      <p
-        className="truncate text-xs text-muted-foreground"
-        title={
-          hotel.distance_to_haram_m ? `${hotel.distance_to_haram_m}m from the Haram` : undefined
-        }
-      >
-        {hotel.star_rating ? (
-          <span className="font-semibold text-brand-gold">{hotel.star_rating}★</span>
+    <div className={styles.hotel}>
+      <span className={styles.hotelIcon}><Building2 aria-hidden /></span>
+      <div className={styles.hotelDetails}>
+        <p className={styles.hotelCity}>{label}</p>
+        <p className={styles.hotelName}>{hotel.name}</p>
+        {hotel.star_rating || hotel.distance_to_haram_m != null ? (
+          <p className={styles.hotelMeta}>
+            {hotel.star_rating ? <span className={styles.stars}>{hotel.star_rating}★</span> : null}
+            {hotel.distance_to_haram_m != null ? (
+              <span><MapPin aria-hidden />{hotel.distance_to_haram_m.toLocaleString("en-US")} m from Haram</span>
+            ) : null}
+          </p>
         ) : null}
-        {hotel.star_rating && hotel.distance_to_haram_m ? " · " : null}
-        {hotel.distance_to_haram_m ? `${hotel.distance_to_haram_m}m` : null}
-      </p>
+      </div>
     </div>
   );
 }
 
-export function PackageCard({ pkg }: { pkg: PackageCardData }) {
+export function PackageCard({ pkg, spotlight = false }: { pkg: PackageCardData; spotlight?: boolean }) {
   const seatsLeft = pkg.nextDeparture
     ? Math.max(0, pkg.nextDeparture.total_seats - pkg.nextDeparture.booked_seats - pkg.nextDeparture.offline_seats)
     : null;
@@ -146,10 +135,9 @@ export function PackageCard({ pkg }: { pkg: PackageCardData }) {
   return (
     <Link
       href={`/umrah/${pkg.slug}`}
-      className="group block h-full rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className={cn(styles.card, spotlight && styles.spotlight)}
     >
-      <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-border py-0 shadow-none ring-0 transition-colors hover:border-primary/40">
-        <div className="relative overflow-hidden">
+        <div className={styles.media}>
           {cover ? (
             // Supabase Storage URL, not a local asset — next/image would need the
             // remote host allow-listed in next.config.ts.
@@ -158,103 +146,77 @@ export function PackageCard({ pkg }: { pkg: PackageCardData }) {
               src={cover}
               alt=""
               loading="lazy"
-              className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+              className={styles.cover}
             />
           ) : (
-            <MediaPlaceholder seed={pkg.id} icon={Landmark} className="h-52 w-full" />
+            <MediaPlaceholder seed={pkg.id} icon={Landmark} className={styles.cover} />
           )}
-          <div className="absolute top-3 left-3 flex gap-1.5">
+          <div className={styles.imageShade} aria-hidden />
+          <div className={styles.badges}>
             {pkg.isFeatured ? (
-              <Badge className="border-transparent bg-brand-accent font-semibold text-brand-accent-foreground">
+              <span className={styles.featuredBadge}>
                 Featured
-              </Badge>
+              </span>
             ) : null}
-            <Badge className="border-transparent bg-card/95 font-semibold text-foreground">{tier.label}</Badge>
+            <span className={styles.tierBadge}>{tier.label}</span>
           </div>
           {seatsLeft !== null && seatsLeft <= 10 ? (
-            <Badge className="absolute top-3 right-3 gap-1 border-transparent bg-card/95 font-semibold text-foreground">
+            <span className={styles.seatsBadge}>
               <Users aria-hidden />
-              {seatsLeft === 0 ? "Sold out" : `${seatsLeft} seats left`}
-            </Badge>
+              {seatsLeft === 0 ? "Sold out" : `${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left`}
+            </span>
           ) : null}
-        </div>
-        <CardContent className="flex flex-1 flex-col gap-3 p-5">
-          <div>
-            <h3 className="font-heading text-lg font-semibold leading-tight tracking-tight group-hover:text-primary">{pkg.name}</h3>
-          </div>
-
           {pkg.originIata && pkg.destinationIata ? (
-            <div className="flex items-center gap-2 text-xs font-semibold">
+            <div className={styles.route}>
               <span>{pkg.originIata}</span>
-              <span className="flex flex-1 items-center gap-1 text-muted-foreground">
-                <span className="h-px flex-1 border-t border-dashed border-border" />
-                <Plane className="size-3" aria-hidden />
-                <span className="h-px flex-1 border-t border-dashed border-border" />
-              </span>
+              <span className={styles.routeLine}><Plane aria-hidden /></span>
               <span>{pkg.destinationIata}</span>
             </div>
           ) : null}
-
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Clock3 className="size-3.5" aria-hidden /> {pkg.duration_days}D / {Math.max(0, pkg.duration_days - 1)}N
+        </div>
+        <div className={styles.content}>
+          <div className={styles.tripMeta}>
+            <span>
+              <Clock3 aria-hidden /> {pkg.duration_days} days · {Math.max(0, pkg.duration_days - 1)} nights
             </span>
             {pkg.nextDeparture ? (
-              <span className="flex items-center gap-1">
-                <CalendarDays className="size-3.5" aria-hidden />
-                Departs {format(parseISO(pkg.nextDeparture.departure_date), "d MMM yyyy")}
+              <span>
+                <CalendarDays aria-hidden />
+                <time dateTime={pkg.nextDeparture.departure_date}>{format(parseISO(pkg.nextDeparture.departure_date), "d MMM yyyy")}</time>
               </span>
             ) : null}
           </div>
-
+          <h3 className={styles.title}>{pkg.name}</h3>
           {makkah || madinah ? (
-            <div className="flex gap-3 rounded-xl bg-secondary/50 p-3">
-              {makkah ? <HotelLine label="Makkah Hotel" hotel={makkah} /> : null}
-              {makkah && madinah ? <span className="w-px shrink-0 bg-border" /> : null}
-              {madinah ? <HotelLine label="Madinah Hotel" hotel={madinah} /> : null}
+            <div className={styles.hotels}>
+              {makkah ? <HotelLine label="Makkah" hotel={makkah} /> : null}
+              {madinah ? <HotelLine label="Madinah" hotel={madinah} /> : null}
             </div>
           ) : null}
-
           {pkg.includes.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {pkg.includes.slice(0, 4).map((item) => (
-                <span
-                  key={item}
-                  className="rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground"
-                >
-                  {INCLUDE_LABELS[item] ?? item}
-                </span>
+            <ul className={styles.includes} aria-label="Package inclusions">
+              {pkg.includes.slice(0, spotlight ? undefined : 4).map((item) => (
+                <li key={item}><Check aria-hidden />{INCLUDE_LABELS[item] ?? item}</li>
               ))}
-              {pkg.includes.length > 4 ? (
-                <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  +{pkg.includes.length - 4} more
-                </span>
+              {!spotlight && pkg.includes.length > 4 ? (
+                <li className={styles.more}>+{pkg.includes.length - 4} more</li>
+              ) : null}
+            </ul>
+          ) : null}
+          <div className={styles.footer}>
+            <div className={styles.price}>
+              <span className={styles.priceLabel}>Starting from</span>
+              <p className={styles.amount}><span className={styles.currency}>{pkg.currency}</span> {wholeAmount(pkg.base_price)}</p>
+              <span className={styles.priceLabel}>per pilgrim</span>
+              {discount ? (
+                <p className={styles.discount}><s>{pkg.currency} {wholeAmount(pkg.originalPrice ?? 0)}</s><span>{discount}% off</span></p>
               ) : null}
             </div>
-          ) : null}
-
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
-            <p className="text-sm">
-              <span className="block text-xs text-muted-foreground">Starting from</span>
-              <span className="font-heading text-2xl font-semibold tracking-tight text-primary tabular-nums">
-                {pkg.currency} {wholeAmount(pkg.base_price)}
-              </span>{" "}
-              <span className="text-xs text-muted-foreground">/ pilgrim</span>
-              {discount ? (
-                <span className="mt-0.5 block text-xs tabular-nums">
-                  <span className="text-muted-foreground line-through">
-                    {pkg.currency} {wholeAmount(pkg.originalPrice ?? 0)}
-                  </span>{" "}
-                  <span className="font-semibold text-primary">{discount}% off</span>
-                </span>
-              ) : null}
-            </p>
-            <span className="flex min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-[11px] font-semibold text-primary-foreground">
-              View package <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            <span className={styles.cta}>
+              View package <ArrowUpRight aria-hidden />
             </span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
     </Link>
   );
 }

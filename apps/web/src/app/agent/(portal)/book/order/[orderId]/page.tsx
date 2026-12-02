@@ -109,12 +109,13 @@ export default async function DeskOrderPage({
           .join(" · ")}
         actions={
           <>
-            {order.status === "paid" || order.status === "completed" ? (
+            {!awaitingPrice && !["cancelled", "refunded"].includes(order.status) ? (
               <Button
                 variant="outline"
-                render={<a href={`/api/invoices/${order.id}`} target="_blank" rel="noopener noreferrer" />}
+                nativeButton={false}
+                render={<a href={`/api/invoices/${order.id}?download=1`} download />}
               >
-                <Download data-icon="inline-start" aria-hidden="true" /> Invoice
+                <Download data-icon="inline-start" aria-hidden="true" /> Download invoice
               </Button>
             ) : null}
             <Button variant="outline" render={<Link href="/agent/bookings" />}>

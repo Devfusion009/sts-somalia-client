@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -64,6 +64,7 @@ function initials(name: string | null, email: string | null) {
  */
 export function SiteHeaderClient({ profile, contexts }: { profile: Profile | null; contexts: PartnerContext[] }) {
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -130,41 +131,41 @@ export function SiteHeaderClient({ profile, contexts }: { profile: Profile | nul
                 {isOpen ? (
                   <motion.div
                     id={`nav-panel-${section.key}`}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-full left-1/2 z-50 w-max -translate-x-1/2 pt-3"
+                    exit={{ opacity: 0, y: reducedMotion ? 0 : 4 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className={styles.panelPosition}
                   >
-                    <div className={cn(styles.panel, "overflow-hidden")}>
-                      <div className="flex items-start gap-3 border-b border-border bg-primary/5 p-5">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/10 bg-card text-primary">
+                    <div className={styles.panel}>
+                      <div className={styles.serviceIntro}>
+                        <span className={styles.serviceIcon}>
                           <Icon sx={{ fontSize: 20 }} />
                         </span>
-                        <div className="max-w-xs">
+                        <div>
                           <Link
                             href={section.href}
                             onClick={closeNow}
-                            className="flex min-h-6 items-center gap-1.5 rounded-sm font-heading text-sm font-bold hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                            className={styles.serviceTitle}
                           >
-                            All {section.label}
+                            {section.label}
                           </Link>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{section.blurb}</p>
+
                         </div>
                       </div>
-                      <div className="flex gap-6 p-5">
+                      <div className={styles.columns}>
                         {section.columns.map((column) => (
-                          <div key={column.heading} className="min-w-44">
-                            <p className="mb-2 px-3 text-xs font-semibold tracking-wide text-muted-foreground">
+                          <div key={column.heading} className={styles.column}>
+                            <p className={styles.columnHeading}>
                               {column.heading}
                             </p>
-                            <ul className="space-y-0.5">
+                            <ul className="space-y-1">
                               {column.links.map((link) => (
                                 <li key={link.href + link.label}>
                                   <Link
                                     href={link.href}
                                     onClick={closeNow}
-                                    className="flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground/80 transition-colors outline-none hover:bg-primary/5 hover:text-primary focus-visible:bg-primary/5 focus-visible:text-primary"
+                                    className={styles.destination}
                                   >
                                     {link.label}
                                   </Link>
@@ -181,7 +182,7 @@ export function SiteHeaderClient({ profile, contexts }: { profile: Profile | nul
             </div>
           );
         })}
-        <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined} className={styles.item}>About</Link>
+        <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined} className={styles.item} onMouseEnter={closeNow} onFocus={closeNow}>About</Link>
       </nav>
 
       {/* ---------------- Desktop right cluster ---------------- */}
