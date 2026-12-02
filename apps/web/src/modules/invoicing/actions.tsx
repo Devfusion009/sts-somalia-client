@@ -15,7 +15,7 @@ const SIGNED_URL_TTL_SECONDS = 60;
  * agency member/admin) is enforced the same way as everywhere else that
  * reads an order — this function never widens who can see what.
  */
-export async function getInvoicePdfUrl(orderId: string): Promise<string | null> {
+export async function getInvoicePdfUrl(orderId: string, download = false): Promise<string | null> {
   const supabase = await createClient();
 
   const trpc = await getServerTrpc();
@@ -74,7 +74,7 @@ export async function getInvoicePdfUrl(orderId: string): Promise<string | null> 
 
   const { data: signed, error: signError } = await admin.storage
     .from("invoices")
-    .createSignedUrl(objectPath, SIGNED_URL_TTL_SECONDS);
+    .createSignedUrl(objectPath, SIGNED_URL_TTL_SECONDS, download ? { download: `STS-invoice-${order.order_number}.pdf` } : undefined);
   if (signError || !signed) {
     throw new Error(signError?.message ?? "Could not create a download link for this invoice.");
   }

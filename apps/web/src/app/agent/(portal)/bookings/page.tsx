@@ -219,9 +219,9 @@ function BookingActions({ order, canBook }: { order: AgencyOrder; canBook: boole
           {pending ? "Check payment" : "Pay now"}<ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Button>
       ) : null}
-      {["paid", "partially_paid", "processing", "completed"].includes(order.status) ? (
-        <Button size="icon-sm" variant="outline" aria-label={`Download invoice for ${order.order_number}`} title="Download invoice" render={<a href={`/api/invoices/${order.id}`} target="_blank" rel="noopener noreferrer" />}>
-          <Download aria-hidden="true" />
+      {!awaitingPrice(order) && !["cancelled", "refunded"].includes(order.status) ? (
+        <Button size="sm" variant="outline" nativeButton={false} aria-label={`Download invoice for ${order.order_number}`} render={<a href={`/api/invoices/${order.id}?download=1`} download />}>
+          <Download data-icon="inline-start" aria-hidden="true" />Download invoice
         </Button>
       ) : null}
     </div>
