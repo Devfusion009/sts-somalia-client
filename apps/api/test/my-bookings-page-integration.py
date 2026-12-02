@@ -39,12 +39,13 @@ with tempfile.TemporaryDirectory(prefix="sts-booking-page-") as folder:
         """)
         run(psql + ["-f", ROOT / "supabase/migrations/20261120000004_my_bookings_page.sql"])
         run(psql, input="""
+          set time zone 'UTC';
           insert into flight_bookings
           select md5('flight-'||i)::uuid,'00000000-0000-0000-0000-000000000001'::uuid,'00000000-0000-0000-0000-000000000001'::uuid,
-                 timestamp with time zone '2026-11-19 00:00:00+00' - i*interval '1 second','confirmed','2027-02-01'::timestamptz
+                 now() - i*interval '1 second','confirmed',(current_date + 90)::timestamptz
           from generate_series(1,1001) i;
           insert into flight_bookings values(md5('other-flight')::uuid,'00000000-0000-0000-0000-000000000002'::uuid,'00000000-0000-0000-0000-000000000002'::uuid,now(),'confirmed',now());
-          update flight_bookings set depart_at='2026-12-01' where id=md5('flight-1001')::uuid;
+          update flight_bookings set depart_at=(current_date + 1)::timestamptz where id=md5('flight-1001')::uuid;
           insert into order_items(order_id,flight_booking_id) values
             ('00000000-0000-0000-0000-000000000099',md5('flight-1')::uuid),
             ('00000000-0000-0000-0000-000000000099',md5('flight-2')::uuid);
