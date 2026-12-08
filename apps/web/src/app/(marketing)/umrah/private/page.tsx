@@ -1,30 +1,87 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { MarketingBreadcrumb } from "@/components/marketing/marketing-breadcrumb";
+import { GeometricPattern } from "@/components/marketing/signature/geometric-pattern";
+import { Eyebrow, SERIF_ACCENT } from "@/components/marketing/signature/typography";
+import { PrivateUmrahPlanner } from "@/components/marketing/umrah/private-umrah-planner";
+import { UmrahStays } from "@/components/marketing/umrah/umrah-landing";
+import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_TEL } from "@/lib/marketing-nav";
+import { whatsappLink } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Private Umrah",
-  description: "Plan a private Umrah with the STS Somalia travel team on WhatsApp.",
+  description: "Plan a private Umrah from Somalia around your dates, hotel standard, room and flights, with the STS Umrah desk.",
 };
 
-const privateUmrahContactHref = "https://wa.me/252611444420?text=Hello%20STS%20Somalia.%20I%20would%20like%20to%20plan%20a%20private%20Umrah%20trip.%20Please%20contact%20me%20about%20a%20custom%20itinerary.";
+const STEPS = ["Send your request", "Receive an itinerary and quote", "Confirm and travel"];
 
 export default function PrivateUmrahPage() {
-  return <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <MarketingBreadcrumb className="mb-6" items={[{ label: "Umrah", href: "/umrah" }, { label: "Private Umrah" }]} />
-    <section className="grid overflow-hidden rounded-3xl border border-border bg-card lg:grid-cols-2">
-      <div className="flex flex-col justify-center px-6 py-12 sm:px-10 lg:px-14 lg:py-20">
-        <span className="text-xs font-semibold uppercase tracking-widest text-primary">Private Umrah</span>
-        <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Plan your private Umrah with STS</h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">Choose your dates, hotels and travel arrangements with our team. Contact us on WhatsApp for a custom itinerary and quote.</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href={privateUmrahContactHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><MessageCircle className="size-5" aria-hidden /> Contact STS on WhatsApp</a>
-          <Link href="/umrah/group" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-border px-5 font-semibold hover:bg-muted"><ArrowLeft className="size-4" aria-hidden /> View group packages</Link>
+  return (
+    <div>
+      <section aria-labelledby="private-umrah-title" className="relative isolate overflow-hidden bg-pine text-white">
+        <GeometricPattern id="private-umrah-pattern" className="absolute inset-0 -z-10 h-full w-full text-gold-soft opacity-[0.05]" />
+        <div className="absolute -top-48 -left-48 -z-10 size-[44rem] rounded-full bg-[radial-gradient(circle,rgba(232,204,145,0.12),transparent_65%)]" aria-hidden="true" />
+
+        <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:px-8">
+          <MarketingBreadcrumb tone="dark" items={[{ label: "Umrah", href: "/umrah" }, { label: "Private Umrah" }]} />
+
+          <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
+            <div>
+              <Eyebrow tone="dark">Private Umrah</Eyebrow>
+              <h1
+                id="private-umrah-title"
+                className="mt-6 font-heading text-[clamp(2.6rem,5.2vw,4.6rem)] leading-[1] font-semibold tracking-[-0.045em]"
+              >
+                Your dates.
+                <span className={cn(SERIF_ACCENT, "mt-1 block text-[1.04em] text-gold-soft")}>Your hotels. Your party.</span>
+              </h1>
+
+              <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[2rem] ring-1 ring-gold-soft/25">
+                <Image
+                  src="/marketing/umrah-private-restored-v1.webp"
+                  alt="Two pilgrims walking through a mosque courtyard"
+                  fill
+                  preload
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent" aria-hidden="true" />
+              </div>
+
+              <ol className="mt-10 grid gap-5 sm:grid-cols-3">
+                {STEPS.map((step, i) => (
+                  <li key={step} className="border-t border-white/15 pt-4">
+                    <span className="font-editorial text-2xl text-gold-soft">0{i + 1}</span>
+                    <span className="mt-1 block text-sm leading-snug font-medium text-white/85">{step}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/75">
+                <a href={SUPPORT_PHONE_TEL} className="inline-flex min-h-10 items-center gap-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <Phone className="size-4 text-gold-soft" aria-hidden="true" /> {SUPPORT_PHONE_DISPLAY}
+                </a>
+                <a
+                  href={whatsappLink("Hello STS Somalia. I would like to plan a private Umrah.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <MessageCircle className="size-4 text-gold-soft" aria-hidden="true" /> WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <PrivateUmrahPlanner />
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="relative min-h-72 lg:min-h-[32rem]"><Image src="/marketing/umrah-private-courtyard.webp" alt="Pilgrim in a mosque courtyard" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" /></div>
-    </section>
-  </main>;
+      </section>
+
+      <UmrahStays />
+    </div>
+  );
 }

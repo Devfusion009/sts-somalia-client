@@ -189,9 +189,12 @@ function resolveDefault(code: string | undefined, airports: Airport[]): Place | 
 export function FlightSearchForm({
   airports,
   defaults,
+  action,
 }: {
   airports: Airport[];
   defaults: FlightSearchDefaults;
+  /** Results route when the form is embedded off /flights (e.g. the home search console). */
+  action?: string;
 }) {
   const [tripType, setTripType] = useState(defaults.tripType === "one_way" ? "one_way" : "round_trip");
   const [origin, setOrigin] = useState<Place | null>(() => resolveDefault(defaults.origin, airports));
@@ -223,7 +226,7 @@ export function FlightSearchForm({
   const cabinLabel = CABINS.find((c) => c.value === cabin)?.label ?? "Economy";
 
   return (
-    <form className="w-full p-4 sm:p-6">
+    <form action={action} className="w-full p-4 sm:p-6">
       <input type="hidden" name="trip_type" value={tripType} />
       <input type="hidden" name="adults" value={adults} />
       <input type="hidden" name="cabin" value={cabin} />
