@@ -36,7 +36,7 @@ export function SectionHeading({
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         <h2
           className={cn(
-            "font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl",
+            "font-heading text-3xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[2.6rem]",
             align === "center" && "lg:text-5xl",
             dark ? "text-sidebar-foreground" : "text-foreground"
           )}
