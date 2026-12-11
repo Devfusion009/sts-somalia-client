@@ -446,6 +446,9 @@ export const packageCardSchema = z.object({
       total_seats: z.coerce.number(),
       booked_seats: z.coerce.number(),
       offline_seats: z.coerce.number(),
+      /** False for a group that is full or past enrolment but still shown. */
+      joinable: z.boolean().default(true),
+      stateLabel: z.string().nullable().default(null),
     })
     .nullable(),
 });
@@ -459,6 +462,11 @@ const departurePublic = z.object({
   payment_window_hours: z.number().optional(),
   replacement_sales_open: z.boolean().optional(),
   request_terms: z.string().nullable().optional(),
+  offer_model: z.enum(["legacy", "versioned"]).default("legacy"),
+  version_id: z.string().nullable().default(null),
+  audience: z.enum(["public", "selected_agencies"]).default("public"),
+  direct_enrollment: z.boolean().default(true),
+  agency_enrollment: z.enum(["none", "all_eligible", "selected"]).default("none"),
   id: z.string(),
   departure_date: z.string(),
   return_date: z.string(),
