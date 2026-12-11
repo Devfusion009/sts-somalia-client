@@ -4,7 +4,7 @@ import { getIntegrations } from "@/lib/integrations";
 import { portalOrigin, rootOrigin, type PortalSubdomain } from "@/lib/subdomain";
 import { sendEmail } from "./email";
 import { escapeHtml, renderEmail, renderEmailText, type EmailTone } from "./email-layout";
-import { adminNotificationHref, agentNotificationHref, customerNotificationHref, type NotificationLike } from "./links";
+import { adminNotificationHref, agentNotificationHref, customerNotificationHref, type NotificationLike, isUmrahV2Type } from "./links";
 
 /**
  * Notification email outbox.
@@ -59,6 +59,25 @@ const SUCCESS_TYPES = new Set(["order_paid", "booking_confirmed", "payout_paid",
 
 /** Status pill text per event; anything unlisted reads as a plain update. */
 const LABELS: Record<string, string> = {
+  umrah_setter_granted: "Umrah setter access",
+  umrah_setter_assigned: "Umrah assignment",
+  umrah_setter_unassigned: "Umrah assignment",
+  umrah_fulfillment_queued: "Umrah fulfillment",
+  umrah_fulfillment_unassigned: "Umrah fulfillment",
+  umrah_fulfillment_submitted: "Umrah review",
+  umrah_fulfillment_changes: "Umrah review",
+  umrah_fulfillment_approved: "Travel confirmed",
+  umrah_fulfillment_exception: "Umrah issue",
+  umrah_fulfillment_cancelled: "Umrah cancellation",
+  umrah_payable_submitted: "Supplier payable",
+  umrah_payable_decided: "Supplier payable",
+  umrah_payable_settled: "Supplier payable",
+  umrah_payment_reconciliation: "Payment review",
+  umrah_payment_review_overdue: "Payment review",
+  umrah_pool_full: "Umrah group full",
+  umrah_pool_confirmation_due: "Umrah group confirmation",
+  umrah_pool_confirmation_overdue: "Umrah group confirmation",
+  umrah_pool_amendment: "Umrah travel change",
   order_paid: "Payment received",
   booking_confirmed: "Booking confirmed",
   booking_declined: "Booking update",
@@ -181,6 +200,7 @@ export function renderNotificationEmail(row: Row, recipient: Pick<Recipient, "fi
 }
 
 function sentElsewhere(type: string): boolean {
+  if (isUmrahV2Type(type)) return false;
   return SENT_ELSEWHERE.has(type) || SENT_ELSEWHERE_PREFIXES.some((prefix) => type.startsWith(prefix));
 }
 

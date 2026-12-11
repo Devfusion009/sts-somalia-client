@@ -32,7 +32,7 @@ export type PackageCardData = {
   includes: string[];
   images: string[];
   hotels: PackageCardHotel[];
-  nextDeparture: { departure_date: string; total_seats: number; booked_seats: number; offline_seats: number } | null;
+  nextDeparture: { departure_date: string; total_seats: number; booked_seats: number; offline_seats: number; joinable?: boolean; stateLabel?: string | null } | null;
 };
 
 const TIER_STYLES: Record<string, string> = {
@@ -160,7 +160,12 @@ export function PackageCard({ pkg, spotlight = false }: { pkg: PackageCardData; 
             ) : null}
             <span className={styles.tierBadge}>{tier.label}</span>
           </div>
-          {seatsLeft !== null && seatsLeft <= 10 ? (
+          {pkg.nextDeparture?.joinable === false ? (
+            <span className={styles.seatsBadge}>
+              <Users aria-hidden />
+              {pkg.nextDeparture.stateLabel ?? "Group full"}
+            </span>
+          ) : seatsLeft !== null && seatsLeft <= 10 ? (
             <span className={styles.seatsBadge}>
               <Users aria-hidden />
               {seatsLeft === 0 ? "Sold out" : `${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left`}

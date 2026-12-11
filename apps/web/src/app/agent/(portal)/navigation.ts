@@ -9,6 +9,7 @@ export const AGENT_NAV_GROUPS: PortalNavGroup[] = [
       { href: "/agent", label: "Dashboard", icon: "overview" },
       { href: "/agent/book", label: "New booking", icon: "new-booking", searchTerms: "create flight hotel visa umrah event reservation" },
       { href: "/agent/bookings", label: "Bookings", icon: "bookings", searchTerms: "agency orders tickets vouchers reservations" },
+      { href: "/agent/umrah/fulfillment", label: "Umrah fulfillment", icon: "applications", searchTerms: "umrah tickets vouchers hotels transfers travel confirmation" },
       { href: "/agent/customers", label: "Customers", icon: "profile", searchTerms: "travellers passengers clients" },
     ],
   },

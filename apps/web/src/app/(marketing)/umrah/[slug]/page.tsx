@@ -23,6 +23,9 @@ import { INCLUDE_DETAILS } from "@/modules/umrah/includes";
 import { BookingForm } from "./booking-form";
 import { FlightDetails, hasFlightDetails } from "./flight-details";
 import { AgencyBookingSlot, viewerAgencyId } from "@/modules/agencies/components/agency-booking-slot";
+import { PublicTravelPlan } from "@/modules/umrah/components/v2/public-travel-plan";
+import { getServerTrpc } from "@/lib/trpc/server";
+import { umrahDepartureStateLabel } from "@sts/shared-types";
 
 export async function generateMetadata({
   params,
@@ -48,6 +51,16 @@ export default async function UmrahPackagePage({
     departure.total_seats - departure.booked_seats - departure.offline_seats > 0
   );
   const bookingLabel = hasSeats ? (pkg.package_type === "private" ? "Request booking" : "Book now") : upcomingDepartures.length > 0 ? "Fully booked" : "No departures";
+
+  // Full or paying groups stay listed, not joinable.
+  const today = new Date().toISOString().slice(0, 10);
+  const formedDepartures = (pkg.umrah_package_departures ?? [])
+    .filter((d) => d.booking_mode === "request_then_pay" && d.departure_date > today && umrahDepartureStateLabel(d.formation_status ?? "") !== null)
+    .sort((a, b) => a.departure_date.localeCompare(b.departure_date));
+  const planDeparture = [...upcomingDepartures, ...formedDepartures].find((d) => d.offer_model === "versioned" && d.version_id) ?? null;
+  const plan = planDeparture?.version_id
+    ? await (await getServerTrpc()).umrah.offer.query({ versionId: planDeparture.version_id }).catch(() => null)
+    : null;
 
   const includes: string[] = Array.isArray(pkg.includes) ? (pkg.includes as string[]) : [];
   const tier = packageTier(pkg);
@@ -290,6 +303,34 @@ export default async function UmrahPackagePage({
                     </li>
                   );
                 })}
+              </ul>
+            </section>
+          ) : null}
+
+          {plan ? (
+            <section aria-labelledby="pkg-plan">
+              <h2 id="pkg-plan" className={sectionTitle}>
+                Travel plan
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground tabular-nums">{dateSpan(plan.snapshot.departure.departureDate, plan.snapshot.departure.returnDate)}</p>
+              <div className="mt-4">
+                <PublicTravelPlan snapshot={plan.snapshot} />
+              </div>
+            </section>
+          ) : null}
+
+          {formedDepartures.length > 0 ? (
+            <section aria-labelledby="pkg-formed">
+              <h2 id="pkg-formed" className={sectionTitle}>
+                Formed groups
+              </h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {formedDepartures.map((d) => (
+                  <li key={d.id} className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm tabular-nums">
+                    {dateSpan(d.departure_date, d.return_date)}
+                    <Badge variant="neutral">{umrahDepartureStateLabel(d.formation_status ?? "")}</Badge>
+                  </li>
+                ))}
               </ul>
             </section>
           ) : null}

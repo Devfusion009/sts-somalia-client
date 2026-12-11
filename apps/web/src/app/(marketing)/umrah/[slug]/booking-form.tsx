@@ -35,6 +35,8 @@ type Departure = {
   price_override: number | null;
   booking_mode?: string;
   request_terms?: string | null;
+  offer_model?: string;
+  version_id?: string | null;
 };
 
 type SharingRate = { sharing: number; price: number | string };
@@ -232,6 +234,7 @@ export function BookingForm({
           })}
         </div>
         <input type="hidden" name="departure_id" value={selected?.id ?? ""} />
+        {selected?.offer_model === "versioned" && selected.version_id ? <input type="hidden" name="version_id" value={selected.version_id} /> : null}
       </section>
 
       {rates.length > 0 ? (
