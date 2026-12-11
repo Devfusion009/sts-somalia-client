@@ -15,7 +15,7 @@ const DETAIL_SELECT = `id, package_type, slug, name, description, tagline, tier,
   duration_days, includes, images, base_price, original_price, currency, status,
   agent_contacts, facilities, accommodation_details, flight_details, transport_details, nights_makkah, nights_madinah,
   meal_plan, meals_note, contact_person_name, contact_person_phone, contact_person_email, contact_whatsapp,
-  umrah_package_departures(id, departure_date, return_date, total_seats, booked_seats, offline_seats, price_override, sales_close_days, status, booking_mode, formation_status, formation_closes_at, payment_cutoff_at, payment_window_hours, replacement_sales_open, request_terms,
+  umrah_package_departures(id, departure_date, return_date, total_seats, booked_seats, offline_seats, price_override, sales_close_days, status, booking_mode, formation_status, formation_closes_at, payment_cutoff_at, payment_window_hours, replacement_sales_open, request_terms, offer_model, version_id, audience, direct_enrollment, agency_enrollment,
     outbound_airline, outbound_flight_number, outbound_departs_at, outbound_arrives_at,
     return_airline, return_flight_number, return_departs_at, return_arrives_at, baggage_note),
   umrah_package_hotels(id, city, name, star_rating, distance_to_haram_m, nights, room_type, sort_order),
@@ -64,6 +64,12 @@ export class PackageRepository {
       .eq("slug", slug).eq("status", "published")
       .eq("package_type", "group").eq("public_setup_complete", true).maybeSingle();
     throwIfDbError(error, "The package could not be loaded.");
+    return data;
+  }
+
+  async findVersion(versionId: string) {
+    const { data, error } = await this.rls.getOrAnon().from("umrah_package_versions").select("id, version_no, published_at, snapshot").eq("id", versionId).maybeSingle();
+    throwIfDbError(error, "The offer could not be loaded.");
     return data;
   }
 
@@ -193,13 +199,9 @@ export class PackageRepository {
     return (data ?? []).map((r: { price: number | string }) => Number(r.price));
   }
 
+  /** One locked SQL command: either every link is replaced or none is. */
   async replaceAgencies(packageId: string, agencyIds: string[]) {
-    const { error: delError } = await this.write().from("umrah_package_agencies").delete().eq("package_id", packageId);
-    throwIfDbError(delError, "Agencies could not be saved.");
-    if (agencyIds.length === 0) return;
-    const { error } = await this.write()
-      .from("umrah_package_agencies")
-      .insert(agencyIds.map((agency_id) => ({ package_id: packageId, agency_id })));
+    const { error } = await this.write().rpc("admin_replace_umrah_package_agencies", { p_package: packageId, p_agency_ids: agencyIds });
     throwIfDbError(error, "Agencies could not be saved.");
   }
 
