@@ -8,11 +8,14 @@ import { getBookingCustomers } from "@/modules/agencies/booking-context";
 import { createBatchBooking } from "@/modules/agencies/batch-booking-actions";
 import { bookableDepartures, getPackageBySlug } from "@/modules/umrah/queries";
 import { BookingForm } from "@/app/(marketing)/umrah/[slug]/booking-form";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatRail, StatRailItem } from "@/components/dashboard/stat-rail";
 import { money } from "@/lib/money";
 import { getAgencyMarkupRule } from "@/modules/agencies/markup";
+import { PublicTravelPlan } from "@/modules/umrah/components/v2/public-travel-plan";
+import { getServerTrpc } from "@/lib/trpc/server";
+import { dateSpan } from "@/lib/money";
 
 export default async function AgentUmrahBookingPage({
   params,
@@ -34,6 +37,15 @@ export default async function AgentUmrahBookingPage({
 
   const upcomingDepartures = bookableDepartures(pkg.umrah_package_departures ?? []);
   const markup = await getAgencyMarkupRule(supabase, membership.agency.id, "umrah");
+
+  const today = new Date().toISOString().slice(0, 10);
+  const planDeparture =
+    [...upcomingDepartures, ...(pkg.umrah_package_departures ?? []).filter((d) => d.departure_date > today)].find(
+      (d) => d.offer_model === "versioned" && d.version_id
+    ) ?? null;
+  const plan = planDeparture?.version_id
+    ? await (await getServerTrpc()).umrah.offer.query({ versionId: planDeparture.version_id }).catch(() => null)
+    : null;
 
   const seatsOnSale = upcomingDepartures.reduce(
     (sum, d) => sum + Math.max(d.total_seats - d.booked_seats - d.offline_seats, 0),
@@ -60,6 +72,17 @@ export default async function AgentUmrahBookingPage({
       </StatRail>
 
       {pkg.package_type === "group" ? <Card><CardContent><PublicPackageDetails pkg={pkg} /></CardContent></Card> : null}
+      {plan ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Travel plan</CardTitle>
+            <span className="text-sm text-muted-foreground tabular-nums">{dateSpan(plan.snapshot.departure.departureDate, plan.snapshot.departure.returnDate)}</span>
+          </CardHeader>
+          <CardContent>
+            <PublicTravelPlan snapshot={plan.snapshot} />
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardContent>
           <BookingForm

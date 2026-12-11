@@ -1,4 +1,7 @@
 import { PoolRequestService } from "./services/pool-request.service";
+import { CatalogV2AdminService } from "./services/catalog-v2-admin.service";
+import { FulfillmentService } from "./services/fulfillment.service";
+import { StaffRolesService } from "./services/staff-roles.service";
 import { Module } from "@nestjs/common";
 import { OrdersModule } from "../orders/orders.module";
 import { UmrahController } from "./umrah.controller";
@@ -20,6 +23,9 @@ import { FulfillmentAdminService } from "./services/fulfillment-admin.service";
   controllers: [UmrahController],
   providers: [
     PoolRequestService,
+    CatalogV2AdminService,
+    FulfillmentService,
+    StaffRolesService,
     PackageRepository,
     CustomRequestRepository,
     UmrahBookingRepository,

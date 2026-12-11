@@ -7,12 +7,24 @@ import { ACTIONABLE_TYPES } from "./actionable-types";
  */
 export type NotificationLike = { type: string; data?: unknown };
 
+/** Umrah v2 notifications carry their own portal link. */
+export const UMRAH_V2_PREFIXES = ["umrah_fulfillment_", "umrah_setter_", "umrah_payable_", "umrah_payment_", "umrah_pool_full", "umrah_pool_confirmation_", "umrah_pool_amendment"];
+export const isUmrahV2Type = (type: string) => UMRAH_V2_PREFIXES.some((p) => type.startsWith(p));
+
+function ownHref(n: NotificationLike, prefixes: string[]): string | null {
+  if (!isUmrahV2Type(n.type)) return null;
+  const href = (n.data as { href?: unknown } | null)?.href;
+  return typeof href === "string" && !href.startsWith("//") && prefixes.some((p) => href === p || href.startsWith(`${p}/`)) ? href : null;
+}
+
 export function newOrderHref(n: { data?: unknown }): string | null {
   const orderId = (n.data as { order_id?: string } | null)?.order_id;
   return orderId ? `/admin/orders?order=${orderId}#order-${orderId}` : null;
 }
 
 export function agentNotificationHref(n: NotificationLike): string | null {
+  const own = ownHref(n, ["/agent", "/umrah-setter"]);
+  if (own) return own;
   if (n.type.startsWith("umrah_pool_")) {
     const id = (n.data as {request_id?: string} | null)?.request_id;
     return id && /^[0-9a-f-]{36}$/i.test(id) ? `/agent/umrah/requests/${id}` : "/agent/bookings";
@@ -49,6 +61,8 @@ export function agentNotificationHref(n: NotificationLike): string | null {
 }
 
 export function customerNotificationHref(n: NotificationLike): string | null {
+  const own = ownHref(n, ["/account", "/umrah-setter"]);
+  if (own) return own;
   if (n.type.startsWith("umrah_pool_")) {
     const id = (n.data as {request_id?: string} | null)?.request_id;
     return id && /^[0-9a-f-]{36}$/i.test(id) ? `/account/umrah/requests/${id}` : "/account/bookings";
@@ -90,6 +104,8 @@ export function customerNotificationHref(n: NotificationLike): string | null {
 }
 
 export function adminNotificationHref(n: NotificationLike): string | null {
+  const own = ownHref(n, ["/admin", "/umrah-setter"]);
+  if (own) return own;
   if (n.type === "bank_proof_submitted") return newOrderHref(n) ?? "/admin/orders";
   if (n.type === "new_order") return newOrderHref(n) ?? "/admin/orders";
   if (n.type === "flight_ticketing_failed") return "/admin/flights?view=attention";

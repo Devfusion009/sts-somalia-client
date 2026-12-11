@@ -42,3 +42,14 @@ export async function poolAdminOperation(_previous: ActionState, form: FormData)
   revalidatePath("/admin/umrah/pool","layout"); revalidatePath("/admin/umrah/bookings","layout"); revalidatePath("/umrah","layout");
   return {error:null};
 }
+
+export async function respondToAmendment(_previous: ActionState, form: FormData): Promise<ActionState> {
+  await requireUser();
+  try {
+    await (await getServerTrpcForActions()).umrah.poolRequests.respondAmendment.mutate({
+      amendmentId: String(form.get("amendmentId")), requestId: String(form.get("requestId")), accept: form.get("decision") === "accept",
+    });
+  } catch (error) { return { error: trpcErrorMessage(error, "Your response could not be saved.") }; }
+  revalidatePath("/account", "layout"); revalidatePath("/agent", "layout"); revalidatePath("/admin/catalog/umrah", "layout");
+  return { error: null };
+}

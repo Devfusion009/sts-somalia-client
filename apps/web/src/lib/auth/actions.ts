@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pathPrefixFor, portalHref, rootOrigin, type PortalSubdomain } from "@/lib/subdomain";
 import { recordLoginEvent, recordSecurityEvent } from "@/lib/auth/login-history";
@@ -128,6 +129,15 @@ export async function signInAction(
         roleDestination = "/account";
       }
     }
+    // Umrah setters are staff with a single workspace; land them on it.
+    const { data: setterRole } = await (supabase as unknown as SupabaseClient)
+      .from("platform_staff_roles")
+      .select("id")
+      .eq("profile_id", user.id)
+      .eq("role_code", "umrah_setter")
+      .eq("status", "active")
+      .maybeSingle();
+    if (setterRole) roleDestination = "/umrah-setter";
   }
 
   const redirectTo = formData.get("redirect_to");

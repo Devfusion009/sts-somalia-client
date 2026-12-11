@@ -28,6 +28,7 @@ export const ADMIN_NAV_GROUPS: PortalNavGroup[] = [
     items: [
       { href: "/admin/umrah/bookings", label: "Bookings & requests", icon: "bookings", searchTerms: "orders pilgrims group payments seats" },
       { href: "/admin/umrah/departures", label: "Departures", icon: "calendar", searchTerms: "seats manifests" },
+      { href: "/admin/umrah/fulfillment", label: "Fulfillment", icon: "applications", searchTerms: "setters vouchers tickets supplier payables travel confirmation", activePaths: ["/admin/umrah/payables", "/admin/umrah/setters"] },
       { href: "/admin/umrah/pool", label: "Pool & packages", icon: "catalog", searchTerms: "catalog inventory group pricing capacity", activePaths: ["/admin/catalog/umrah"] },
     ],
   },
