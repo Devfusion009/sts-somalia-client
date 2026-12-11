@@ -8,14 +8,34 @@ import { RequirePlatformAdmin } from "../../common/decorators/roles.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { PilgrimService } from "./services/pilgrim.service";
 import { FulfillmentAdminService } from "./services/fulfillment-admin.service";
+import { FulfillmentService } from "./services/fulfillment.service";
 
 /** Multipart uploads — the one transport tRPC doesn't carry. */
 @Controller("umrah")
 export class UmrahController {
   constructor(
     private readonly pilgrims: PilgrimService,
-    private readonly fulfillment: FulfillmentAdminService
+    private readonly fulfillment: FulfillmentAdminService,
+    private readonly cases: FulfillmentService
   ) {}
+
+  /**
+   * Supplier evidence for a fulfillment item: the current setter, the booking
+   * agency's booking staff, or platform admin. Storage policy and the attach
+   * command decide; no role check here.
+   */
+  @Post("fulfillment-evidence")
+  @UseGuards(SupabaseAuthGuard)
+  @UseInterceptors(FileInterceptor("file"))
+  async evidence(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() body: { itemId?: string; docType?: string; title?: string; visibility?: string; pilgrimId?: string }
+  ) {
+    return this.cases.uploadEvidence(
+      { itemId: body.itemId ?? "", docType: body.docType ?? "", title: body.title ?? "", visibility: body.visibility ?? "customer", pilgrimId: body.pilgrimId || undefined },
+      file
+    );
+  }
 
   /** A traveller or their agent hands in a passport copy, photo or certificate. */
   @Post("pilgrim-documents")

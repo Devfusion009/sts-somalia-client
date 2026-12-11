@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { addCalendarDays, buildDatedItinerary } from "@sts/shared-types";
+import { addCalendarDays, buildDatedItinerary, offerSnapshotSchema } from "@sts/shared-types";
 import type { PackageCard, PackageDetail, UmrahOperations } from "@sts/shared-types";
 import { PackageRepository } from "../repositories/package.repository";
 import { UmrahBookingRepository } from "../repositories/umrah-booking.repository";
@@ -50,6 +50,11 @@ export class UmrahCatalogService {
   async packageBySlug(slug: string): Promise<PackageDetail | null> {
     const row = await this.packages.findPublishedDetail(slug);
     return row ? toPackageDetail(row) : null;
+  }
+
+  async offer(versionId: string) {
+    const row = await this.packages.findVersion(versionId);
+    return row ? { id: row.id as string, versionNo: row.version_no as number, publishedAt: row.published_at as string, snapshot: offerSnapshotSchema.parse(row.snapshot) } : null;
   }
 
   operations(): Promise<UmrahOperations> {

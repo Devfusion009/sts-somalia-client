@@ -1,4 +1,4 @@
-import { bookableDepartures, packageCardSchema, packageDetailSchema, type PackageCard, type PackageDetail } from "@sts/shared-types";
+import { bookableDepartures, umrahDepartureStateLabel, packageCardSchema, packageDetailSchema, type PackageCard, type PackageDetail } from "@sts/shared-types";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -27,8 +27,21 @@ export function toPackageCard(pkg: Row, today: string): PackageCard {
     includes: stringList(pkg.includes),
     images: stringList(pkg.images),
     hotels: pkg.umrah_package_hotels ?? [],
-    nextDeparture: (pkg.package_type === "private" ? upcoming : available)[0] ?? null,
+    nextDeparture: nextDeparture(pkg, upcoming, available, today),
   });
+}
+
+/**
+ * Soonest departure on sale; otherwise a request pool that is full or in its
+ * payment phase, so a formed group stays visible (not joinable).
+ */
+function nextDeparture(pkg: Row, upcoming: Row[], available: Row[], today: string) {
+  const open = (pkg.package_type === "private" ? upcoming : available)[0];
+  if (open) return { ...open, joinable: true, stateLabel: null };
+  const formed = ((pkg.umrah_package_departures ?? []) as Row[])
+    .filter((d) => d.booking_mode === "request_then_pay" && d.departure_date > today && umrahDepartureStateLabel(d.formation_status) !== null)
+    .sort((a, b) => String(a.departure_date).localeCompare(String(b.departure_date)))[0];
+  return formed ? { ...formed, joinable: false, stateLabel: umrahDepartureStateLabel(formed.formation_status) } : null;
 }
 
 export function toPackageDetail(row: Row): PackageDetail {

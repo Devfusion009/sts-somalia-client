@@ -25,12 +25,12 @@ export function NewBookingCustomerForm({ redirectTo, cancelHref }: { redirectTo:
   }, [state, redirectTo, router]);
 
   /** Native validation for the visible section only; the browser shows the message on the first invalid field. */
-  function sectionValid(index: number) {
+  function sectionValid(index: number, report = true) {
     const section = formRef.current?.querySelector<HTMLFieldSetElement>(`[data-step="${index}"]`);
     if (!section) return true;
     for (const control of section.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")) {
       if (!control.checkValidity()) {
-        control.reportValidity();
+        if (report) control.reportValidity();
         return false;
       }
     }
@@ -51,14 +51,22 @@ export function NewBookingCustomerForm({ redirectTo, cancelHref }: { redirectTo:
   }
 
   return (
-    <form ref={formRef} onSubmit={(event) => {
+    <form ref={formRef} noValidate onSubmit={(event) => {
       event.preventDefault();
       if (pending) return;
       if (step < LAST) {
         goTo(step + 1);
         return;
       }
-      if (!sectionValid(step)) return;
+      // Hidden steps remain mounted for FormData, but must be revealed before
+      // reporting an error so the invalid control can receive focus.
+      for (let index = 0; index <= LAST; index++) {
+        if (sectionValid(index, false)) continue;
+        setDirection(index < step ? "back" : "forward");
+        setStep(index);
+        requestAnimationFrame(() => sectionValid(index));
+        return;
+      }
       const data = new FormData(event.currentTarget);
       // Preserve entered details and the passport file after validation errors.
       startTransition(() => action(data));

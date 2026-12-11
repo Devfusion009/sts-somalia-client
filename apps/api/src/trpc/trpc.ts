@@ -5,9 +5,12 @@ import { RlsSupabaseService } from "../infra/supabase/rls-supabase.service";
 
 const t = initTRPC.context<Context>().create({
   // Stack traces stay in the server log; a client never sees file paths or code.
-  errorFormatter({ shape }) {
-    const data: Partial<typeof shape.data> = { ...shape.data };
+  errorFormatter({ shape, error }) {
+    const data: Partial<typeof shape.data> & { appCode?: string | null } = { ...shape.data };
     delete data.stack;
+    // A stable business code (e.g. REVISION_CONFLICT) the client can branch on.
+    const response = error.cause instanceof HttpException ? error.cause.getResponse() : null;
+    if (response && typeof response === "object" && "code" in response && typeof response.code === "string") data.appCode = response.code;
     return { ...shape, data };
   },
 });

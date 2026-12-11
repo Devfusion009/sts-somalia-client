@@ -104,3 +104,35 @@ for(const document of ['other/private.pdf','own/passport.pdf']) {
    assert.equal(db.uploads.length,0);
   }
  });
+
+test('booking registration advances past personal details without validating hidden required fields', () => {
+ const React = require('react');
+ const stateChanges = [], checked = [];
+ let hook = 0;
+ const sections = [true, false, false, false].map((valid, index) => ({querySelectorAll: () => [{checkValidity() {checked.push(index);return valid;},reportValidity() {}}]}));
+ const form = {querySelector(selector) {return sections[Number(selector.match(/data-step="(\d)"/)[1])];},getBoundingClientRect:()=>({top:0})};
+ const component = load('apps/web/src/app/agent/(portal)/book/new-booking-customer-form.tsx', {
+  react: {...React, useActionState:()=>[null,()=>assert.fail('Must not save before final step'),false],useState:()=>[[0,0,'forward'][hook++],value=>stateChanges.push(value)],useRef:()=>({current:form}),useEffect:()=>{}},
+  'next/navigation':{useRouter:()=>({push(){}})},
+  'next/link':{default:()=>null},
+  '@/components/ui/button':{Button:()=>null},
+  '@/components/ui/field':{FieldError:()=>null},
+  '@/modules/agencies/components/customer-profile-fields':{CUSTOMER_SECTIONS:['Personal details','Contact & address','Passport & document','Travel & emergency'],CustomerProfileFields:()=>null},
+  '@/modules/agencies/booking-context-actions':{createBookingCustomer:()=>{}},
+  '@/modules/agencies/components/customer-profile.module.css':{default:{}},
+ }).NewBookingCustomerForm;
+ const previous = global.requestAnimationFrame;
+ global.requestAnimationFrame=()=>0;
+ try {
+  const element=component({redirectTo:'/agent/book/umrah',cancelHref:'/agent/book'});
+  assert.equal(element.props.noValidate,true,'Browser must not validate hidden steps before onSubmit');
+  element.props.onSubmit({preventDefault(){},currentTarget:form});
+  assert.deepEqual(checked,[0]);
+  assert.ok(stateChanges.includes(1),'Continue opens contact and address');
+  checked.length=0;stateChanges.length=0;
+  sections[0].querySelectorAll=()=>[{checkValidity:()=>false,reportValidity:()=>checked.push('reported')}];
+  element.props.onSubmit({preventDefault(){},currentTarget:form});
+  assert.deepEqual(checked,['reported']);
+  assert.deepEqual(stateChanges,[],'Invalid personal details stay on the current step');
+ } finally {global.requestAnimationFrame=previous;}
+});

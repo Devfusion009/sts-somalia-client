@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Globe, ShieldCheck } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getVisaTypes } from "@/modules/visa/queries";
-import { countryFlag, countryName } from "@/lib/countries";
-import { fmtMoney, processingText } from "@/modules/visa/components/visa-shared";
-import { visaCardImage } from "@/modules/visa/images";
+import { countryName } from "@/lib/countries";
 import { destinationOptions, matchesDestination } from "@/modules/visa/search";
 import { VisaDestinationSearch } from "@/components/marketing/visa-destination-search";
-import { VisaRequirementBadge } from "@/modules/visa/components/visa-requirement-badge";
-import { VisaHeroBanner, VisaProcess } from "@/components/marketing/visa-hero";
 import { VisaExpertCard } from "@/components/marketing/visa-expert-card";
 import { ReviewsRail } from "@/components/marketing/reviews-rail";
 import { HomeFaq } from "@/components/marketing/home-faq";
-import { VisaBenefits, VisaDocuments } from "@/components/marketing/visa-visual-sections";
+import { VisaBenefits, VisaDocuments, VisaProcess } from "@/components/marketing/visa-visual-sections";
+import { VisaCatalog, VisaHero, VisaPopular } from "@/components/marketing/visa/visa-landing";
 
-export const metadata: Metadata = { title: "Visa Services" };
+export const metadata: Metadata = {
+  title: "Visa Services",
+  description:
+    "Tourist, business and family-visit visas from Somalia. Compare processing times and fees, apply online, and have every document checked by the STS visa desk before submission.",
+};
 
 const VISA_FAQS: Array<{ question: string; answer: string }> = [
   {
@@ -69,152 +68,20 @@ export default async function VisaListPage({
 
   return (
     <div>
-      <VisaHeroBanner search={<VisaDestinationSearch key={`${country ?? ""}-${passport ?? ""}`} destinations={destinations} defaultValue={country} defaultPassport={passport} />}>
-        <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cddbcf] px-3.5 py-2 text-[10px] font-semibold tracking-[0.14em] text-[#547063] uppercase"><ShieldCheck className="size-3.5 text-primary" aria-hidden /> STS Visa Services</span>
-        <h1 className="max-w-2xl font-heading text-[2.7rem] leading-[1.08] font-semibold tracking-[-0.045em] text-[#123e32] sm:text-6xl lg:text-[4.25rem]">
-          Your destination.<br /><span className="text-[#648470]">Our visa expertise.</span>
-        </h1>
-        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-[#567263]"><span>Tourist</span><span aria-hidden className="size-1 rounded-full bg-[#b4c8b7]" /><span>Business</span><span aria-hidden className="size-1 rounded-full bg-[#b4c8b7]" /><span>Family visits</span></div>
-      </VisaHeroBanner>
+      <VisaHero
+        visas={allVisaTypes}
+        search={<VisaDestinationSearch key={`${country ?? ""}-${passport ?? ""}`} destinations={destinations} defaultValue={country} defaultPassport={passport} />}
+      />
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20 lg:px-8">
-        {featured.length > 0 ? (
-          <section aria-labelledby="visa-popular">
-            <div id="visa-popular">
-              <div className="flex flex-wrap items-end justify-between gap-4"><div><span className="text-[10px] font-semibold tracking-[0.18em] text-primary uppercase">Your next chapter</span><h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Places worth the paperwork.</h2></div><a href="#visa-results" className="inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary">All visa services <ArrowUpRight className="size-4" aria-hidden /></a></div>
-            </div>
-            <ul className="mt-8 grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
-              {featured.map((visa) => {
-                const photo = visaCardImage(visa);
-                return (
-                  <li key={visa.id}>
-                    <Link
-                      href={visaHref(visa.id)}
-                      className="group block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-                    >
-                      <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden bg-secondary">
-                        {photo ? (
-                          <Image
-                            src={photo}
-                            alt=""
-                            fill
-                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                            unoptimized={!photo.startsWith("/")}
-                            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
-                          />
-                        ) : (
-                          <span className="text-5xl leading-none sm:text-6xl" aria-hidden>
-                            {countryFlag(visa.destination_country_code)}
-                          </span>
-                        )}
-                        {photo ? (
-                          <span
-                            className="absolute right-2 bottom-2 grid size-9 place-items-center rounded-full bg-background text-lg leading-none shadow-md"
-                            aria-hidden
-                          >
-                            {countryFlag(visa.destination_country_code)}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="p-5"><h3 className="font-heading text-base leading-snug font-bold transition-colors group-hover:text-primary">
-                        {countryName(visa.destination_country_code)}
-                      </h3>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-                        <span className="text-xs text-muted-foreground">{processingText(visa)}</span>
-                        <span className="font-heading text-base font-bold text-foreground tabular-nums sm:text-lg">
-                          <span className="mr-1 text-[10px] font-normal text-muted-foreground">From</span>{fmtMoney(visa.price, visa.currency)}
-                        </span>
-                      </div></div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-
-        <section id="visa-results" aria-labelledby="visa-results-heading" className="scroll-mt-28">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 id="visa-results-heading" className="font-heading text-3xl font-semibold tracking-tight">
-              {country ? `Visas for “${country}”` : "All visa services"}
-            </h2>
-            {visaTypes.length > 0 ? (
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {visaTypes.length} visa{visaTypes.length === 1 ? "" : "s"}
-              </p>
-            ) : null}
-          </div>
-          {visaTypes.length > 0 ? (
-            <ul className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {visaTypes.map((visa) => (
-                <li key={visa.id}>
-                  <Card className="group h-full overflow-hidden rounded-2xl py-0 shadow-none transition-all hover:border-primary/35 hover:shadow-md">
-                    <CardContent className="flex h-full flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-                      <span className="grid size-14 shrink-0 place-items-center rounded-xl border border-border bg-secondary/50 text-3xl leading-none" aria-hidden>
-                        {countryFlag(visa.destination_country_code)}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-muted-foreground">
-                          {countryName(visa.destination_country_code)}
-                        </p>
-                        <h3 className="font-heading text-base font-bold">
-                          <Link
-                            href={visaHref(visa.id)}
-                            className="rounded-sm hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                          >
-                            {visa.name}
-                          </Link>
-                        </h3>
-                        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                          <div className="flex gap-1">
-                            <dt>Processing</dt>
-                            <dd className="font-medium text-foreground">{processingText(visa)}</dd>
-                          </div>
-                          {visa.validity_days ? (
-                            <div className="flex gap-1">
-                              <dt>Validity</dt>
-                              <dd className="font-medium text-foreground">{visa.validity_days} days</dd>
-                            </div>
-                          ) : null}
-                          {visa.stay_days ? (
-                            <div className="flex gap-1">
-                              <dt>Stay</dt>
-                              <dd className="font-medium text-foreground">{visa.stay_days} days</dd>
-                            </div>
-                          ) : null}
-                          <div>
-                            <dt className="sr-only">Entry</dt>
-                            <dd>{visa.entry_type === "multiple" ? "Multiple entry" : "Single entry"}</dd>
-                          </div>
-                        </dl>
-                        <div className="mt-2.5">
-                          {passport ? (
-                            <VisaRequirementBadge
-                              destinationCountryName={countryName(visa.destination_country_code)}
-                              nationalityCode={passport}
-                            />
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="flex items-end justify-between gap-3 border-t border-border pt-4 sm:block sm:shrink-0 sm:border-0 sm:pt-0 sm:text-right">
-                        <p>
-                          <span className="block text-xs text-muted-foreground">From</span>
-                          <span className="font-heading text-lg font-bold text-primary tabular-nums">
-                            {fmtMoney(visa.price, visa.currency)}
-                          </span>
-                        </p>
-                        <Button className="gap-1 bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground sm:mt-3" render={<Link href={visaHref(visa.id)} />}>
-                          View visa <ArrowRight className="size-3.5" aria-hidden />
-                          <span className="sr-only">for {visa.name}</span>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty className="mt-6 border border-border bg-card">
+      <div className="mx-auto max-w-7xl space-y-20 px-4 py-20 sm:px-6 sm:py-28 lg:space-y-28 lg:px-8">
+        <VisaPopular visas={featured} visaHref={visaHref} />
+        <VisaCatalog
+          visas={visaTypes}
+          country={country}
+          passport={passport}
+          visaHref={visaHref}
+          empty={
+            <Empty className="border border-border bg-card">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
                   <Globe />
@@ -231,8 +98,8 @@ export default async function VisaListPage({
                 </EmptyContent>
               ) : null}
             </Empty>
-          )}
-        </section>
+          }
+        />
       </div>
 
       <VisaProcess />

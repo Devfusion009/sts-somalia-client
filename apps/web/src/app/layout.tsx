@@ -1,5 +1,6 @@
+import { SignOutConfirmationProvider } from "@/components/portal/sign-out-confirmation";
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Tajawal, Amiri, ADLaM_Display } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Tajawal, Amiri, ADLaM_Display, Instrument_Serif } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
@@ -103,6 +104,20 @@ const adlam = ADLaM_Display({
   preload: false,
 });
 
+/**
+ * Editorial serif for the marketing site's display accents (the italic half of
+ * a headline, large numerals). Not preloaded: portal pages never use it, and
+ * the marketing headlines set it with `font-editorial`, so the file is only
+ * fetched where it renders.
+ */
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-editorial",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
@@ -122,7 +137,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${jakarta.variable} ${tajawal.variable} ${amiri.variable} ${adlam.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jakarta.variable} ${tajawal.variable} ${amiri.variable} ${adlam.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider
@@ -132,7 +147,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TrpcProvider>
-            <TooltipProvider>{children}</TooltipProvider>
+            <SignOutConfirmationProvider><TooltipProvider>{children}</TooltipProvider></SignOutConfirmationProvider>
             <Toaster />
           </TrpcProvider>
         </ThemeProvider>

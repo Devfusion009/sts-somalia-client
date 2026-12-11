@@ -5,3 +5,4 @@ export * from "./itinerary";
 export * from "./rules";
 export * from "./dto";
 export * from "./pool-request";
+export * from "./v2";

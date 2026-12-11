@@ -8,6 +8,9 @@ import { MarketingBreadcrumb } from "@/components/marketing/marketing-breadcrumb
 import { PackageCard } from "@/modules/umrah/components/package-card";
 import { getAllPackages } from "@/modules/umrah/queries";
 import { UMRAH_TIERS } from "@/modules/umrah/services";
+import { GeometricPattern } from "@/components/marketing/signature/geometric-pattern";
+import { Eyebrow, SERIF_ACCENT } from "@/components/marketing/signature/typography";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Group Umrah Packages",
@@ -51,38 +54,28 @@ export default async function GroupUmrahPage() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-sidebar text-sidebar-foreground">
-        <Image
-          src="/marketing/umrah-hero.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center lg:object-right"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-sidebar via-sidebar/90 to-sidebar/70 lg:via-sidebar/85 lg:to-sidebar/35"
-          aria-hidden
-        />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <MarketingBreadcrumb
-            tone="dark"
-            className="mb-6"
-            items={[{ label: "Umrah", href: "/umrah" }, { label: "Group Umrah" }]}
-          />
-
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-              Group Umrah at <span className="text-brand-accent">one fixed price</span>
+      <section aria-labelledby="group-umrah-title" className="relative isolate overflow-hidden bg-ink text-white">
+        <Image src="/marketing/umrah-hero.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover object-center opacity-50 lg:object-right" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink via-ink/85 to-ink/30" aria-hidden />
+        <GeometricPattern id="group-umrah-pattern" className="absolute inset-0 -z-10 h-full w-full text-gold-soft opacity-[0.05]" />
+        <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24">
+          <MarketingBreadcrumb tone="dark" items={[{ label: "Umrah", href: "/umrah" }, { label: "Group Umrah" }]} />
+          <div className="mt-12 max-w-3xl">
+            <Eyebrow tone="dark">Group Umrah</Eyebrow>
+            <h1
+              id="group-umrah-title"
+              className="mt-6 font-heading text-[clamp(2.6rem,5.4vw,4.8rem)] leading-[1] font-semibold tracking-[-0.045em]"
+            >
+              Travel together,
+              <span className={cn(SERIF_ACCENT, "mt-1 block text-[1.04em] text-gold-soft")}>at one fixed price.</span>
             </h1>
-            <p className="mt-4 text-lg leading-relaxed text-sidebar-foreground/80">
-              Packages designed in advance and priced per person, with visa, flights, hotels,
-              transport and a guide included.
-            </p>
-            <ul className="mt-7 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+            <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6">
               {PROMISES.map((p) => (
-                <li key={p.title} className="flex items-center gap-2 text-sm text-sidebar-foreground/80">
-                  <p.icon className="size-4 shrink-0 text-primary" aria-hidden /> {p.title}
+                <li key={p.title} className="flex items-center gap-2.5 text-sm text-white/80">
+                  <span className="grid size-8 place-items-center rounded-full ring-1 ring-gold-soft/30">
+                    <p.icon className="size-3.5 text-gold-soft" aria-hidden />
+                  </span>
+                  {p.title}
                 </li>
               ))}
             </ul>
@@ -112,7 +105,7 @@ export default async function GroupUmrahPage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2
                     id={`tier-${group.tier}`}
-                    className="font-heading text-xl font-bold tracking-tight sm:text-2xl"
+                    className="scroll-mt-28 font-heading text-2xl font-semibold tracking-[-0.03em] sm:text-3xl"
                   >
                     {group.label} packages
                   </h2>
@@ -147,23 +140,17 @@ export default async function GroupUmrahPage() {
         )}
 
         {packages.length > 0 ? (
-          <div className="mt-16 flex flex-col gap-4 rounded-2xl bg-secondary/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div>
-              <h2 className="font-heading text-xl font-bold tracking-tight">
-                None of these dates work for you?
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Arrange a private Umrah around your dates and preferred hotels with our team.
-              </p>
-            </div>
-            <Button
-              render={<Link href="/umrah/private" />}
-              variant="outline"
-              size="lg"
-              className="w-full gap-2 bg-card sm:w-auto"
+          <div className="relative isolate mt-16 flex flex-col gap-6 overflow-hidden rounded-[2rem] bg-pine p-8 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <GeometricPattern id="group-umrah-cta-pattern" className="absolute inset-0 -z-10 h-full w-full text-gold-soft opacity-[0.06]" />
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+              None of these dates work? <span className={cn(SERIF_ACCENT, "text-gold-soft")}>Go private.</span>
+            </h2>
+            <Link
+              href="/umrah/private"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gold-soft px-6 text-sm font-semibold text-ink transition-colors hover:bg-[#f1dbb0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-soft"
             >
-              Contact STS <ArrowRight className="size-4" aria-hidden />
-            </Button>
+              Plan a private Umrah <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
         ) : null}
       </div>

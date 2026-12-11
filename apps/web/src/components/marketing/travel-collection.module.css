@@ -22,24 +22,6 @@
 .resultRow:hover .resultPhoto img { transform:scale(1.035); }
 .resultContent { display:flex; min-width:0; flex-direction:column; padding:1.5rem; }
 .resultBottom { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem; margin-top:auto; padding-top:1.25rem; }
-.umrahHero { position:relative; isolation:isolate; overflow:hidden; background:var(--sidebar); color:white; }
-.umrahHero::before { content:''; position:absolute; inset:0; opacity:.065; pointer-events:none; background-image:repeating-radial-gradient(ellipse at 90% 120%,transparent 0 65px,#fff 66px 67px,transparent 68px 130px); }
-.umrahHeroGrid { position:relative; display:grid; grid-template-columns:1.15fr 1fr; gap:3rem; align-items:center; padding-block:4rem; }
-.umrahTitle { margin-top:1.5rem; font-family:var(--font-heading); font-size:clamp(2.75rem,4.8vw,4.75rem); font-weight:500; line-height:1.08; letter-spacing:-.055em; }
-.umrahTitle em { color:#e8cc91; }
-.umrahVisual { position:relative; padding:1rem 1.5rem 2rem; min-width:0; }
-.arch { position:relative; width:100%; height:28rem; overflow:hidden; border-radius:50% 50% 1rem 1rem; border:1px solid rgb(255 255 255 / 25%); box-shadow:0 0 0 .75rem rgb(255 255 255 / 3%); }
-.arch::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgb(5 31 26 / 65%),transparent 35%); }
-.arch img { object-position:62% center; }
-.routeTicket { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:-2.25rem 1rem 0 -1rem; padding:1.125rem 1.5rem; border:1px solid rgb(255 255 255 / 22%); border-radius:1rem; background:color-mix(in oklch,var(--sidebar) 95%,white); box-shadow:0 18px 40px -25px black; }
-.flowCard { position:relative; display:grid; grid-template-columns:38% minmax(0,1fr); overflow:hidden; min-height:21rem; border:1px solid var(--border); border-radius:1.5rem; background:var(--card); transition:border-color .2s,box-shadow .2s; }
-.flowCard:hover { border-color:var(--primary); box-shadow:0 16px 36px -28px var(--primary); }
-.flowCard:focus-visible { outline:3px solid var(--ring); outline-offset:4px; }
-.flowPhoto { position:relative; overflow:hidden; min-height:18rem; }
-.flowPhoto img { transition:transform .5s; }
-.flowCard:hover .flowPhoto img { transform:scale(1.04); }
-.flowPhoto::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgb(5 31 26 / 55%),transparent 55%); }
-.flowBody { display:flex; flex-direction:column; padding:1.5rem; }
 .destinationGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; }
 .destination { position:relative; display:block; height:18rem; overflow:hidden; border-radius:1.25rem; background:var(--sidebar); color:white; }
 .destination::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgb(5 31 26 / 85%),transparent 80%); }
@@ -50,10 +32,6 @@
  .searchCell { border-bottom:1px solid var(--border); padding-block:.875rem; }
  .searchCell:nth-child(even) { border-right:0; }
  .searchSubmit { grid-column:1/-1; min-height:3.25rem; margin:.625rem 0 0; }
- .umrahHeroGrid { gap:1.5rem; }
- .arch { height:25rem; }
- .flowCard { grid-template-columns:1fr; }
- .flowPhoto { min-height:13rem; }
 }
 @media(max-width:767px) {
  .hotelCanvas { min-height:23rem; border-radius:1.25rem; }
@@ -69,16 +47,10 @@
  .resultRow { grid-template-columns:1fr; }
  .resultPhoto { min-height:13.5rem; }
  .resultContent { padding:1.25rem; }
- .umrahHeroGrid { grid-template-columns:1fr; padding-block:2.5rem; }
- .umrahVisual { max-width:28rem; width:100%; margin-inline:auto; padding:1rem 1.25rem 1.5rem; }
- .arch { height:23rem; }
- .routeTicket { padding:1rem; margin-left:-.5rem; margin-right:-.5rem; }
- .flowCard { grid-template-columns:38% minmax(0,1fr); min-height:20rem; }
- .flowBody { padding:1.25rem; }
  .destinationGrid { grid-template-columns:1fr; }
  .destination { height:15rem; }
 }
 @media(prefers-reduced-motion:reduce) {
- .resultPhoto img,.flowPhoto img,.destination img { transition:none; }
- .resultRow:hover .resultPhoto img,.flowCard:hover .flowPhoto img,.destination:hover img { transform:none; }
+ .resultPhoto img,.destination img { transition:none; }
+ .resultRow:hover .resultPhoto img,.destination:hover img { transform:none; }
 }

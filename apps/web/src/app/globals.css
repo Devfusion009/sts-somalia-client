@@ -14,6 +14,14 @@
   --font-display: var(--font-display);
   --font-islamic: var(--font-islamic);
   --font-african: var(--font-african);
+  --font-editorial: var(--font-editorial);
+  /* Marketing signature palette: ink and pine carry the dark bands, gold is
+     reserved for Umrah and premium cues, sand is the warm light surface. */
+  --color-ink: var(--ink);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-sand: var(--sand);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -103,6 +111,11 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgba(255,255,255,.14);
   --sidebar-ring: #92ded0;
+  --ink: #081a17;
+  --pine: #0a2e28;
+  --gold: #c9a35a;
+  --gold-soft: #e8cc91;
+  --sand: #f6f3ec;
 }
 
 .dark {
@@ -591,6 +604,7 @@ select:not([multiple]):not([size]) {
 }
 
 .dark .marketing-site {
+  --sand: #0b1d1a;
   --background: #061412;
   --foreground: #e2f3ee;
   --card: #0a211d;
@@ -626,4 +640,39 @@ select:not([multiple]):not([size]) {
   --sidebar-accent-foreground: #e2f3ee;
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #2dd4b4;
+}
+
+/* --- Marketing signature motion ---------------------------------------------
+   Hero backdrops drift (Ken Burns) while active, slide progress fills, and a
+   few accents float. Everything is gated on no-preference; reduced-motion
+   visitors get the still frame with the same layout. */
+@keyframes sig-kenburns {
+  from { transform: scale(1.1) translate3d(1.5%, 1%, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes sig-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sig-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--sig-rotate, 0deg)); }
+  50% { transform: translate3d(0, -10px, 0) rotate(var(--sig-rotate, 0deg)); }
+}
+@keyframes sig-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes sig-spin {
+  to { transform: rotate(360deg); }
+}
+.sig-float { transform: rotate(var(--sig-rotate, 0deg)); }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-kenburns { animation: sig-kenburns 9s cubic-bezier(0.2, 0, 0.2, 1) forwards; }
+  .sig-progress { animation: sig-progress linear forwards; transform-origin: left center; }
+  .sig-float { animation: sig-float 7s ease-in-out infinite; }
+  .sig-rise { animation: sig-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .sig-spin-slow { animation: sig-spin 60s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sig-progress { transform: scaleX(1); transform-origin: left center; }
 }
